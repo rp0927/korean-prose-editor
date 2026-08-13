@@ -1,0 +1,159 @@
+# korean-prose-editor
+
+한국어 산문의 뜻을 유지하면서 맞춤법, 문장 리듬, 용어 일관성, 문단 흐름을 점검하는 로컬 도구다.
+현재 공개 프리뷰 버전은 **v0.9.0-rc.1**이다. Python 표준 라이브러리만 사용하며 Python 3.9 이상을 지원한다.
+
+## 출처와 구현 범위
+
+이 프로젝트는 [Turtle-Hwan/im-ai-copyeditor](https://github.com/Turtle-Hwan/im-ai-copyeditor)의
+문장 단위 한국어 교정 워크플로에서 **설계상의 영감만** 받았다. 실행 코드, 규칙, 예문, 테스트는
+원본 저장소의 해당 자료를 복사하거나 고쳐 쓰지 않고 이 프로젝트에서 독립적으로 설계·구현·작성했다.
+따라서 파일 단위로 남겨 둔 MIT 유래 구현 부분은 없다. 프로젝트가 채택한 표준 MIT 라이선스 본문과
+짧고 일반적인 언어 관용구는 다른 MIT 프로젝트와 같을 수 있다. 이 설명은 개발 기록이며 법률 의견이나
+보증이 아니다.
+
+**English:** Turtle-Hwan/im-ai-copyeditor was consulted for design inspiration only. This project's
+implementation code, rules, examples, and tests were independently designed, implemented, and authored;
+none were copied or adapted from that repository. No implementation file is retained as an MIT-derived component.
+The standard MIT license text and short, commonplace language idioms may naturally match other projects.
+자세한 표기는 [NOTICE](NOTICE), 이용 조건은 [LICENSE](LICENSE)를 확인한다.
+
+## 설치
+
+배포 압축을 로컬에서 풀거나 공개 저장소를 clone한 뒤 `korean-prose-editor` 디렉터리에서 실행한다.
+별도 패키지 설치는 필요하지 않다.
+
+```bash
+git clone https://github.com/rp0927/korean-prose-editor.git
+cd korean-prose-editor
+python3 --version
+python3 scripts/run_copyedit.py --help
+```
+
+에이전트 스킬로 쓸 때는 이 디렉터리를 사용하는 프로젝트의
+`.agents/skills/korean-prose-editor`에 복사하거나 심볼릭 링크로 연결한다. `SKILL.md`가 실행 지침의
+진입점이다.
+
+## 5분 빠른 실행
+
+아래 명령은 저장소 안의 샘플을 고정 규칙만으로 처리한다. 실행 파일은 `local-runs/`에 남는다.
+
+```bash
+python3 scripts/run_copyedit.py tests/sample_in.txt \
+  --new-run \
+  --mode deterministic \
+  --purpose column \
+  --runs-root ./local-runs
+```
+
+명령이 출력한 `run_dir`에서 `final.md`, `summary.md`, `changes.json`을 확인한다.
+
+에이전트가 판단할 문장까지 다루려면 다음 상태 순서로 실행한다.
+
+```bash
+python3 scripts/run_copyedit.py draft.txt \
+  --new-run --mode prepare --purpose auto --runs-root ./local-runs
+
+python3 scripts/run_copyedit.py --outdir <run_dir> --mode status
+python3 scripts/run_copyedit.py --outdir <run_dir> --mode import --edits edits.json
+python3 scripts/run_copyedit.py --outdir <run_dir> --mode stamp-clean
+python3 scripts/run_copyedit.py --outdir <run_dir> --mode finish
+```
+
+`edits.json`은 문장 번호와 수정 결과를 담는다. `yun`·`rule`에는 줄바꿈, NUL, 양방향 제어 문자처럼
+기록 구조를 흐릴 수 있는 제어 문자를 넣지 않는다.
+
+```json
+[
+  {"idx": 3, "yun": "회의 결론은 금요일에 공유합니다.", "rule": "G-2"},
+  {"idx": 4, "rule": "변경없음"}
+]
+```
+
+## 실행 상태
+
+| 상태 | 역할 | 주요 파일 |
+|---|---|---|
+| `prepare` | 입력 복사, 분절, 규칙 힌트 생성 | `segments.json`, `worksheet.md`, `remaining.json` |
+| `import` | JSON 수정안을 워크시트에 반영 | `worksheet.md` |
+| `stamp-clean` | 검토했지만 수정하지 않은 문장을 명시 | `worksheet.md` |
+| `finish` | 재조립과 보존 검사를 수행 | `final.md`, `summary.md`, `changes.json` |
+| `status` | 현재 단계·종료 코드·오류·파일·미검토 수, 이전 finish와 실패 산출물 위치를 보고 | 표준 출력 |
+
+전체 모드는 [PROCESS.md](PROCESS.md)에 정리되어 있다.
+
+## 종료 코드
+
+| 코드 | 뜻 |
+|---:|---|
+| 0 | 요청한 단계 완료 |
+| 1 | 문체·용어 또는 원문 보존 검사 실패 |
+| 2 | 입력, 식별자, 문장 수 또는 수정안 형식 오류 |
+| 3 | 허용 범위를 넘는 변경량 |
+| 4 | 검토 표시가 없는 문장 |
+| 5 | 원문에 없던 제한 문자 |
+
+## 보존 범위와 한계
+
+- 보존 모드는 문장 수와 순서를 유지한다. 문장 재배열이 필요하면 구조 제안으로 분리한다.
+- 수치, 날짜, URL, 일부 영문 식별자, 직접 인용, 인라인 코드·수식의 내용은 원문 대비 검사로
+  변경을 차단한다. 주변 산문은 편집할 수 있다.
+- Markdown 헤딩·목록 항목·블록 인용·표·구분선·펜스 및 들여쓴 코드 블록은 구조 레코드로 분리해
+  바이트 단위로 유지한다.
+- 이 검사는 고유명사 전체나 주장 의미를 증명하지 못한다. 최종 결과는 원문과 직접 대조한다.
+- 정규식 결과는 편집 후보 신호다. 문맥에 따라 오탐과 누락이 생길 수 있다.
+- 이 도구는 맞춤법 사전, 인용 출처, 법률·의학적 정확성을 검증하는 서비스가 아니다.
+- `--allow-script`는 `import`와 `finish`의 원문 대비 이질 문자 검사를 우회한다. 입력 언어와 의도한
+  변경을 확인한 경우에만 사용한다.
+
+## 데이터와 네트워크
+
+기본 실행 경로는 로컬 파일 시스템이다. 도구 자체는 편집 문서를 외부 서비스로 보내지 않는다.
+각 run에는 입력 원문 사본과 중간 결과가 들어갈 수 있으므로 민감한 문서는 접근 권한이 제한된
+디렉터리에서 처리한다. 재실행 전 결과와 실패 감사 보고는 `.previous-finish/attempt-*`에도 남을 수
+있다. `_workspace/`, `local-runs/`, `.previous-finish/`, 잠금 파일, 로컬 릴리스 산출물은 Git 추적
+대상에서 제외한다. 보관·잠금 해제 절차는 [PROCESS.md](PROCESS.md#실행-안전과-로컬-보관)를 따른다.
+
+## 검증
+
+```bash
+python3 -m compileall -q scripts tests
+python3 scripts/validate_release.py --json
+python3 -m unittest discover -s tests -p 'test*.py' -q
+python3 - <<'PY'
+import json
+from pathlib import Path
+for path in Path("references").rglob("*.json"):
+    json.loads(path.read_text(encoding="utf-8"))
+print("JSON OK")
+PY
+```
+
+CI는 Python 3.9–3.13에서 같은 단위 테스트를 실행한다. 선택형 스킬 검증기가 제공된 환경에서는
+`SKILL_VALIDATOR`에 해당 스크립트 경로를 지정해 추가 검사를 실행할 수 있다.
+
+독립 저장소로 내보낼 때는 이 디렉터리 자체를 저장소 루트로 삼는다. 현재 모노레포 안의 중첩된
+`.github/workflows/ci.yml`은 GitHub Actions가 자동 발견하지 않으므로, 별도 공개 저장소의 루트로
+복사한 뒤 Actions 결과를 다시 확인한다. 검증된 압축 파일은 다음 명령으로 만든다.
+
+```bash
+bash scripts/archive_learning_data.sh --output ./release-artifacts
+```
+
+포함 항목은 `release-files.txt`가 관리한다. 스크립트는 압축을 다시 풀어 공개 검사와 전체 테스트를
+통과한 경우에만 성공한다.
+
+## 공개 릴리스 점검
+
+- 전체 테스트와 샘플 실행을 깨끗한 체크아웃에서 다시 수행한다.
+- `python3 scripts/validate_release.py --json`의 `findings`가 비어 있는지 확인한다.
+- 공개 저장소 루트에서 실제 CI가 모든 지원 Python 버전을 통과했는지 확인한다.
+- 비밀값, 개인 경로, 실데이터, 생성된 run이 추적되지 않았는지 확인한다.
+- README, NOTICE, LICENSE, SECURITY, CONTRIBUTING의 링크와 책임 범위를 검토한다.
+- 릴리스 태그와 배포 압축이 같은 검증 완료 커밋에서 만들어졌는지 확인한다.
+- 다른 검토자가 [교차 검토 브리프](docs/cross-review-brief.md)로 재현한다.
+
+## 기여와 보안
+
+기여 절차는 [CONTRIBUTING.md](CONTRIBUTING.md), 취약점 신고 방법은
+[SECURITY.md](SECURITY.md)를 따른다. 공개 이슈에는 실제 편집 원문이나 비밀값을 올리지 않는다.

@@ -1,0 +1,21 @@
+{
+  "id": "email",
+  "ending": "합니다체",
+  "target_sentence_chars": null,
+  "long_sentence_ratio_max": null,
+  "allow": ["명시적 요청", "기한", "회신 조건"],
+  "avoid": ["요청 삭제", "책임 주체 생략", "사실과 의견 혼합"],
+  "structure": ["목적", "맥락", "요청", "기한·후속 조치"],
+  "special": [
+    "요청, 질문, 기한, 회신 조건을 삭제하지 않는다.",
+    "사실 요약과 작성자의 판단을 구분한다.",
+    "원문이 해요체를 일관되게 쓰면 그 종결을 유지할 수 있다."
+  ],
+  "prompt": "업무 메일이다. 합니다체를 기본으로 목적, 맥락, 요청, 기한을 찾기 쉽게 정리하되 요청의 강도와 책임 주체를 바꾸지 않는다.",
+  "do_not": [
+    "사실·날짜·수치·이름·URL·직접 인용·인과·극성을 바꾸지 않는다.",
+    "결정에 필요한 요청이나 질문을 삭제하지 않는다.",
+    "새 사례·통계를 넣지 않는다."
+  ],
+  "source_note": "Public task-oriented profile written for this project; it is not based on private correspondence."
+}

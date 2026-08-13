@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "korean-prose-editor voice pack",
+  "type": "object",
+  "required": [
+    "id",
+    "label",
+    "summary",
+    "traits",
+    "moves",
+    "avoid",
+    "prompt",
+    "do_not"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 3 },
+    "label": { "type": "string", "minLength": 2 },
+    "summary": { "type": "string", "minLength": 12 },
+    "traits": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 3
+    },
+    "moves": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 2
+    },
+    "avoid": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 2
+    },
+    "prompt": { "type": "string", "minLength": 8 },
+    "do_not": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "ending": {
+      "type": ["string", "null"],
+      "enum": ["합니다체", "해요체", "한다체", null]
+    },
+    "target_sentence_chars": {
+      "type": ["number", "null"]
+    },
+    "source_note": { "type": "string" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "report",
+  "ending": "합니다체",
+  "target_sentence_chars": null,
+  "long_sentence_ratio_max": null,
+  "allow": ["결론 우선", "결정에 필요한 근거", "미해결 항목"],
+  "avoid": ["근거 없는 비유", "감정적 요구", "결정 주체 누락"],
+  "structure": ["결론", "근거", "필요한 결정"],
+  "special": ["목록과 표는 구조를 유지하고 셀의 의미를 임의로 합치지 않는다."],
+  "prompt": "결정을 돕는 보고 문서다. 합니다체를 기본으로 결론, 근거, 필요한 결정을 구분하고 판단 주체와 미해결 항목을 유지한다.",
+  "do_not": [
+    "사실·날짜·수치·이름·URL·직접 인용·인과·극성을 바꾸지 않는다.",
+    "새 사례·통계·비유를 넣지 않는다."
+  ],
+  "source_note": "Public task-oriented profile written for this project; length targets remain unset."
+}

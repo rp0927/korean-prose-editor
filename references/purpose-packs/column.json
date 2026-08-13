@@ -1,0 +1,17 @@
+{
+  "id": "column",
+  "ending": "한다체",
+  "target_sentence_chars": null,
+  "long_sentence_ratio_max": null,
+  "allow": ["관찰에서 해석으로 이동", "근거 뒤 관점 제시"],
+  "avoid": ["공적 비난 어조", "정보 없는 시대 일반론", "원문에 없는 교훈"],
+  "structure": ["맥락", "관점", "근거", "남은 쟁점"],
+  "special": ["인용과 사례의 수를 늘리지 않는다.", "해석의 범위를 근거보다 넓히지 않는다."],
+  "prompt": "관점을 설명하는 글이다. 한다체를 기본으로 맥락, 관점, 근거, 남은 쟁점을 구분하고 논거보다 강한 결론을 만들지 않는다.",
+  "do_not": [
+    "사실·날짜·수치·이름·URL·직접 인용·인과·극성을 바꾸지 않는다.",
+    "특정 개인이나 매체의 문체를 재현하지 않는다.",
+    "새 사례·통계·비유를 넣지 않는다."
+  ],
+  "source_note": "Public task-oriented profile written for this project; length targets remain unset."
+}

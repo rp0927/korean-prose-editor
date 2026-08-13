@@ -1,0 +1,54 @@
+# 선택 레이어
+
+목적과 어투 외에 교정 강도, 표현 변화 범위, 문서 골격을 독립적으로 선택한다.
+
+| 레이어 | 플래그 | 역할 | 자동 선택의 기본값 |
+|---|---|---|---|
+| 맞춤법 | `--grammar` | 고정 오탈자와 문맥형 문법 후보 | `standard` |
+| 표현 | `--expression` | 번역 흔적과 군더더기 처리 범위 | `preserve` |
+| 형식 | `--format` | 목적별 빈 초안의 구간 순서 | 목적 대응표 |
+
+```bash
+python3 scripts/load_module.py --list
+python3 scripts/load_module.py format auto --text-file notes.txt --purpose email
+python3 scripts/run_copyedit.py notes.txt --new-run --mode draft --purpose email
+```
+
+## 맞춤법 팩
+
+| id | 범위 |
+|---|---|
+| `standard` | 고정 오류를 교정하고 문맥형 항목을 제안 |
+| `strict` | 띄어쓰기와 혼동 어휘까지 세밀하게 검토 |
+| `light` | 인용·코드 비중이 높은 문서에서 자동 교정 최소화 |
+
+## 표현 팩
+
+| id | 범위 |
+|---|---|
+| `preserve` | 원문의 말투와 길이를 우선 |
+| `tighten` | 의미가 겹치는 수식과 빈 표현을 축소 |
+| `humanize` | 번역 흔적과 상투적인 자동 생성 문구를 문맥별 검토 |
+
+## 형식 팩
+
+| id | 구간 순서 |
+|---|---|
+| `email-brief` | 목적 · 맥락 · 요청 · 기한·후속 조치 |
+| `report-memo` | 결론 · 근거 · 필요한 결정 |
+| `editorial-arc` | 쟁점 · 원인·책임 · 판단 · 기존 요구 |
+| `column-arc` | 맥락 · 관점 · 근거 · 남은 쟁점 |
+| `paper-note` | 범위 · 방법·근거 · 한계 · 함의 |
+| `explainer-arc` | 정의 · 조건·비교 · 판단 기준 |
+| `digest-cards` | 요지 · 근거·링크 · 의미 |
+
+`--mode draft`가 구조와 빈 칸을 만들지만 사실 내용을 생성하지 않는다. `--format auto`는 명시적
+목적에 대응하는 팩을 우선해야 한다.
+
+새 레이어는 `layers.json`과 해당 팩 디렉터리에 선언한다. 단서는 공개적이고 일반적인 표현만 사용하며
+실제 문서나 사람의 문장을 넣지 않는다.
+
+## 제한 문자
+
+문자 정규화는 교정 강도와 별개다. 전각 라틴과 일부 호환 문자는 정규화하고, 원문에 없던 제한 문자는
+기본 설정에서 거부한다. 원문에 있던 표기와 줄임표는 유지한다.

@@ -1,0 +1,22 @@
+{
+  "id": "paper",
+  "ending": "한다체",
+  "target_sentence_chars": null,
+  "long_sentence_ratio_max": null,
+  "allow": ["한정 표현", "방법과 증거 구분", "한계 명시"],
+  "avoid": ["구어적 감탄", "출처 없는 권위 표현", "성과 과장", "사설형 요구"],
+  "structure": ["범위", "방법·근거", "한계", "함의"],
+  "special": [
+    "가능성·추정·제약 표현을 단정으로 높이지 않는다.",
+    "출처가 없는 연구 일반화는 근거 확인이 필요하다고 표시한다.",
+    "참고문헌·각주·수식·캡션·표는 내용 교정 대상에서 제외한다.",
+    "길이 목표를 이유로 조건이나 한계를 줄이지 않는다."
+  ],
+  "prompt": "연구 또는 기술 기록이다. 한다체를 기본으로 범위, 방법, 근거, 한계를 구분하고 추정이나 제한을 확정된 결론으로 바꾸지 않는다.",
+  "do_not": [
+    "사실·날짜·수치·이름·URL·직접 인용·인과·극성을 바꾸지 않는다.",
+    "특정 저자나 문헌의 문체를 재현하지 않는다.",
+    "새 사례·통계·참고문헌을 넣지 않는다."
+  ],
+  "source_note": "Public academic-writing safeguards written for this project; no source document text is included."
+}

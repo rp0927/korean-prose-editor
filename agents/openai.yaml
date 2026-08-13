@@ -1,0 +1,4 @@
+interface:
+  display_name: "한국어 산문 편집기"
+  short_description: "한국어 문체와 논리 흐름을 함께 다듬는 통합 편집기"
+  default_prompt: "Use $korean-prose-editor to revise this Korean prose while preserving its claims and evidence."

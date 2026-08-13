@@ -1,0 +1,17 @@
+{
+  "id": "explainer",
+  "ending": "한다체",
+  "target_sentence_chars": null,
+  "long_sentence_ratio_max": null,
+  "allow": ["조건", "예외", "비교 기준"],
+  "avoid": ["조건을 지운 단순화", "결론 없는 양면 나열", "정의되지 않은 용어 교체"],
+  "structure": ["정의", "조건·비교", "판단 기준"],
+  "special": ["원문의 조건과 예외를 유지한다.", "직접 인용과 정의어를 임의로 줄이지 않는다."],
+  "prompt": "개념을 설명하는 글이다. 한다체를 기본으로 정의, 조건, 비교, 판단 기준을 분명히 하고 단순화를 위해 예외를 삭제하지 않는다.",
+  "do_not": [
+    "사실·날짜·수치·이름·URL·직접 인용·인과·극성을 바꾸지 않는다.",
+    "특정 개인이나 매체의 문체를 재현하지 않는다.",
+    "새 사례·통계·비유를 넣지 않는다."
+  ],
+  "source_note": "Public task-oriented profile written for this project; no source prose or private corpus metric is included."
+}

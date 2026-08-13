@@ -1,0 +1,17 @@
+{
+  "id": "editorial",
+  "ending": "한다체",
+  "target_sentence_chars": null,
+  "long_sentence_ratio_max": null,
+  "allow": ["쟁점 간 대조", "근거가 있는 책임 설명", "원문에 있는 요구"],
+  "avoid": ["근거 없는 비난", "양쪽을 나열하고 판단하지 않기", "새 행동 요구 추가"],
+  "structure": ["쟁점", "원인·책임", "판단", "원문에 있는 요구"],
+  "special": ["원문에 요구가 없으면 요구 문장을 만들지 않고 구조 제안으로만 남긴다."],
+  "prompt": "공적 쟁점을 판단하는 글이다. 한다체를 기본으로 쟁점, 근거, 판단의 연결을 분명히 하되 원문에 없는 책임이나 요구를 추가하지 않는다.",
+  "do_not": [
+    "사실·날짜·수치·이름·URL·직접 인용·인과·극성을 바꾸지 않는다.",
+    "특정 개인이나 매체의 문체를 재현하지 않는다.",
+    "새 사례·통계·비유를 넣지 않는다."
+  ],
+  "source_note": "Public task-oriented profile written for this project; no source prose or private corpus metric is included."
+}

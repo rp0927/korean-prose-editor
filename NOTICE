@@ -1,0 +1,26 @@
+# Notices
+
+## Design inspiration
+
+The project was inspired by the sentence-oriented Korean copy-editing workflow in
+[Turtle-Hwan/im-ai-copyeditor](https://github.com/Turtle-Hwan/im-ai-copyeditor), which is distributed
+under the MIT License.
+
+This repository credits that project for design inspiration only. This project's implementation code,
+rules, examples, and tests were independently designed, implemented, and authored; none were copied or
+adapted from that repository. No implementation file is retained as an MIT-derived component. The standard MIT
+license text adopted by this project, and short commonplace language idioms, may naturally match other
+projects. This notice records the development approach; it is not a legal opinion or a warranty.
+
+## 설계 영감
+
+이 프로젝트는 Turtle-Hwan/im-ai-copyeditor의 문장 단위 한국어 교정 워크플로에서 설계상의 영감만
+받았다. 실행 코드, 규칙, 예문, 테스트는 원본 저장소의 해당 자료를 복사하거나 고쳐 쓰지 않고 이
+프로젝트에서 독립적으로 설계·구현·작성했다. 파일 단위로 남겨 둔 MIT 유래 구현 부분은 없다.
+프로젝트가 채택한 표준 MIT 라이선스 본문과 짧고 일반적인 언어 관용구는 다른 프로젝트와 같을 수
+있다. 이 고지는 개발 과정을 설명하며 법률 의견이나 보증이 아니다.
+
+## This repository
+
+Except where a file says otherwise, this repository is distributed under the MIT License in
+[LICENSE](LICENSE).

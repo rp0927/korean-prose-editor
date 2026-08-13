@@ -1,0 +1,21 @@
+{
+  "id": "digest",
+  "ending": "합니다체",
+  "target_sentence_chars": null,
+  "long_sentence_ratio_max": null,
+  "allow": ["항목별 한 줄 요지", "원문 링크", "영향 설명"],
+  "avoid": ["항목 경계 변경", "출처 링크 수정", "원문에 없는 평가"],
+  "structure": ["요지", "근거·링크", "의미"],
+  "special": [
+    "URL, 수치, 항목 수를 유지한다.",
+    "서로 다른 항목의 문장을 합치지 않는다.",
+    "원문이 해요체를 일관되게 쓰면 그 종결을 유지할 수 있다."
+  ],
+  "prompt": "여러 항목을 훑는 요약 문서다. 합니다체를 기본으로 요지, 근거, 의미를 구분하고 링크와 항목 경계를 유지한다.",
+  "do_not": [
+    "사실·날짜·수치·이름·URL·직접 인용·인과·극성을 바꾸지 않는다.",
+    "문장을 합쳐 항목 수를 바꾸지 않는다.",
+    "새 사례·통계를 넣지 않는다."
+  ],
+  "source_note": "Public task-oriented profile written for this project; no newsletter source text is included."
+}

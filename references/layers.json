@@ -1,0 +1,51 @@
+{
+  "layers": [
+    {
+      "id": "grammar",
+      "label": "맞춤법",
+      "flag": "grammar",
+      "pack_dir": "grammar-packs",
+      "default": "auto",
+      "fallback": "standard",
+      "sentence": true,
+      "purpose_map": {
+        "paper": "light",
+        "digest": "standard"
+      }
+    },
+    {
+      "id": "expression",
+      "label": "표현",
+      "flag": "expression",
+      "pack_dir": "expression-packs",
+      "default": "auto",
+      "fallback": "preserve",
+      "sentence": true,
+      "purpose_map": {
+        "paper": "preserve",
+        "email": "preserve",
+        "editorial": "humanize",
+        "column": "tighten",
+        "digest": "tighten"
+      }
+    },
+    {
+      "id": "format",
+      "label": "형식",
+      "flag": "format",
+      "pack_dir": "format-packs",
+      "default": "auto",
+      "fallback": "column-arc",
+      "sentence": false,
+      "purpose_map": {
+        "email": "email-brief",
+        "report": "report-memo",
+        "editorial": "editorial-arc",
+        "column": "column-arc",
+        "paper": "paper-note",
+        "explainer": "explainer-arc",
+        "digest": "digest-cards"
+      }
+    }
+  ]
+}

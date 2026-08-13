@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile Python sources
+        run: python -m compileall -q scripts tests
+      - name: Validate JSON files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for path in Path("references").rglob("*.json"):
+              json.loads(path.read_text(encoding="utf-8"))
+          print("JSON OK")
+          PY
+      - name: Validate public release tree
+        run: python scripts/validate_release.py --json
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p 'test*.py' -q
+      - name: Run optional skill validator
+        shell: bash
+        run: |
+          if [[ -n "${SKILL_VALIDATOR:-}" && -f "$SKILL_VALIDATOR" ]]; then
+            python "$SKILL_VALIDATOR" .
+          else
+            echo "SKILL_VALIDATOR is not available; optional validation skipped."
+          fi

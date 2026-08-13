@@ -1,0 +1,145 @@
+{
+  "version": "2.0",
+  "updated": "2026-07-16",
+  "description": "korean-prose-editor가 사용하는 문체 패턴 레지스트리. 탐지기와 회피 규칙 생성기의 단일 원본이다.",
+  "severity_levels": {
+    "HARD": "즉시 FAIL (exit 1) — 의미 왜곡/상스러움/극도 모호",
+    "SOFT": "경고·집계 (기본 비차단; --strict 시 차단)",
+    "MONITOR": "로그만 (절대 비차단; FP 검증 후 HARD/SOFT 승격 대기)"
+  },
+  "patterns": [
+    {
+      "id": "ambiguous-bak-verb",
+      "category": "lexical-overgeneralizer",
+      "severity": "HARD",
+      "pattern": "((조항|문구|키워드|값|축|근거|내용|텍스트|카피|copyright|footer|메모리|단계|합의|교훈|일정|기준|규칙|조건|설정|코드|링크|URL|태그|라벨|인용|출처|수치|데이터|이미지|도표|표시|강조|항목|메시지|프롬프트|피드백)[^\\n.!?]{0,40}박(다|는다|아|힌|아두|혀있|아야))|(일이[^\\n.!?]{0,30}박혔)|([0-9.]+초에[^\\n.!?]{0,15}박(다|는다|아|힌|아두|혀있|아야))",
+      "exclude": "```",
+      "allow": "[\"'「][^\"'」]{0,20}박다[^\"'」]{0,20}[\"'」]|박다[·,/]",
+      "allow_note": "틱을 인용해 금지하는 메타 참조(따옴표 안 사전형·나열형)",
+      "message": "한 동사로 여러 동작을 뭉뚱그린 표현 — 문맥에 맞는 구체 동사 권장",
+      "replacements": [
+        "명시",
+        "삽입",
+        "추가",
+        "기록",
+        "고정",
+        "각인",
+        "포함",
+        "기재",
+        "설정"
+      ],
+      "examples_bad": [
+        "계약서에 면책 조항을 박는다",
+        "footer에 copyright를 박는다",
+        "키워드를 박아두고"
+      ],
+      "examples_good": [
+        "계약서에 면책 조항을 명시한다",
+        "footer에 copyright를 기재한다",
+        "키워드를 고정해두고",
+        "벽에 못을 박는다"
+      ],
+      "guide_ref": "style-pattern-guide.md#모호한-만능-동사"
+    },
+    {
+      "id": "ambiguous-alignment-noun",
+      "category": "lexical-overgeneralizer",
+      "severity": "SOFT",
+      "pattern": "(^|[^가-힣A-Za-z0-9_])정합",
+      "exclude": "(```|http|https|://)",
+      "message": "부합·일치·일관성·호환을 한 말로 뭉뚱그린 표현",
+      "replacements": [
+        "부합",
+        "일치",
+        "따름",
+        "준수",
+        "호환",
+        "일관성",
+        "적합도"
+      ],
+      "examples_bad": [
+        "주제 정합도가 낮다",
+        "내부 정합성만 점검"
+      ],
+      "examples_good": [
+        "주제 적합도가 낮다",
+        "내부 일관성만 점검"
+      ],
+      "guide_ref": "style-pattern-guide.md#모호한-추상-명사"
+    },
+    {
+      "id": "visual-description-cliche",
+      "category": "visual-ui-bleed",
+      "severity": "SOFT",
+      "pattern": "(박스.*(위|왼쪽|좌측).*(색상|컬러|accent|라인|line))|((왼쪽|좌측).*(accent|color).*(line|라인|바|bar))",
+      "flags": "i",
+      "exclude": "",
+      "message": "텍스트에 구현되지 않은 시각 디자인 설명이 남음 — 실제 디자인 속성으로 처리",
+      "replacements": [
+        "강조",
+        "구분선 적용",
+        "좌측 시각 계층"
+      ],
+      "examples_bad": [
+        "박스 위에 색상 라인으로 강조",
+        "왼쪽에 accent line"
+      ],
+      "examples_good": [
+        "해당 항목을 강조",
+        "좌측에 시각적 계층 부여"
+      ],
+      "guide_ref": "style-pattern-guide.md#시각-설명-상투어"
+    },
+    {
+      "id": "stiff-resultative",
+      "category": "translation-calque",
+      "severity": "MONITOR",
+      "pattern": "(이|가)\\s*(바뀌면|변경되면|발생하면|되면)\\s*.*(보입니다|보인다|됩니다|표시됩니다|나타납니다)",
+      "exclude": "(```|http)",
+      "message": "[monitor] 경직 결과구문(영어 직역투) — 직접 동사로 풀어쓰기 권고",
+      "replacements": [],
+      "examples_bad": [
+        "변경이 발생하면 표시가 됩니다",
+        "설정이 바뀌면 결과가 보입니다"
+      ],
+      "examples_good": [
+        "바뀌면 바로 보여요"
+      ],
+      "guide_ref": "style-pattern-guide.md#경직된-결과-구문"
+    },
+    {
+      "id": "arrow-bleed-prose",
+      "category": "diagram-notation-bleed",
+      "severity": "MONITOR",
+      "pattern": "[가-힣]\\s*(->|→)\\s*[가-힣].*(다|요|함|음|죠|니다)[.!?]\\s*$",
+      "exclude": "(```|http|https|://|`|^\\s*\\||^\\s*#)",
+      "message": "[monitor] 산문 문장에 화살표 표기 누출 — 풀어쓰기 (표/헤더/짧은 라벨 화살표는 제외)",
+      "replacements": [],
+      "examples_bad": [
+        "버튼을 누르면 요약 → 메일 초안 → 저장으로 이어진다."
+      ],
+      "examples_good": [
+        "버튼을 누르면 요약한 뒤 메일 초안을 만들고 저장한다."
+      ],
+      "guide_ref": "style-pattern-guide.md#산문에-남은-도식-기호"
+    },
+    {
+      "id": "nominalization-doebnida",
+      "category": "nominalization",
+      "severity": "MONITOR",
+      "pattern": "(변경|표시|처리|확인|적용|생성|삭제)이?\\s*(됩니다|되었습니다|발생합니다)",
+      "exclude": "(```|http)",
+      "message": "[monitor] 동사 앞 명사화 과다 — 직접 동사(바꾼다/보여준다 등) 권고",
+      "replacements": [],
+      "examples_bad": [
+        "변경이 발생하면 표시가 됩니다",
+        "처리가 됩니다"
+      ],
+      "examples_good": [
+        "바뀌면 보여줍니다",
+        "처리합니다"
+      ],
+      "guide_ref": "style-pattern-guide.md#명사화와-되다-남용"
+    }
+  ]
+}

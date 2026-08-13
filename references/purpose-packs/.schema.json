@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "korean-prose-editor purpose pack",
+  "type": "object",
+  "required": [
+    "id",
+    "ending",
+    "structure",
+    "prompt",
+    "do_not"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "enum": ["editorial", "column", "explainer", "paper", "report", "email", "digest"]
+    },
+    "ending": {
+      "type": "string",
+      "enum": ["합니다체", "해요체", "한다체"]
+    },
+    "target_sentence_chars": {
+      "type": ["number", "null"]
+    },
+    "long_sentence_ratio_max": {
+      "type": ["number", "null"]
+    },
+    "allow": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "avoid": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "structure": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "special": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "prompt": { "type": "string", "minLength": 8 },
+    "do_not": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "source_note": { "type": "string" }
+  }
+}
