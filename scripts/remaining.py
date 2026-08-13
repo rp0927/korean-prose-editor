@@ -16,6 +16,7 @@ import tempfile
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import document_integrity as integrity  # noqa: E402
 import fill_worksheet as fill  # noqa: E402
 import load_module as mods  # noqa: E402
 import load_voice as voice_mod  # noqa: E402
@@ -238,6 +239,19 @@ def export_remaining(outdir: str, *, batch_size: int = DEFAULT_BATCH_SIZE) -> di
             "grammar_suggest": grammar["id"],
             "expression_suggest": expression["id"],
         })
+    source_path = os.path.join(outdir, "01_input.txt")
+    source_text = ""
+    if os.path.isfile(source_path):
+        _reject_symlink(source_path)
+        with open(source_path, encoding="utf-8") as handle:
+            source_text = handle.read()
+    elif items:
+        source_text = "\n".join(item["original"] for item in items)
+    integrity_report = integrity.scan_text(
+        source_text,
+        baseline=source_text,
+        structure=contract.get("structure"),
+    )
     payload = {
         "purpose": contract.get("purpose"),
         "ending": target,
@@ -255,6 +269,13 @@ def export_remaining(outdir: str, *, batch_size: int = DEFAULT_BATCH_SIZE) -> di
         "avoid": contract.get("avoid") or [],
         "special": contract.get("special") or [],
         "do_not": contract.get("do_not") or [],
+        "integrity": {
+            "fail": integrity_report["fail"],
+            "warn": integrity_report["warn"],
+            "counts": integrity_report["counts"],
+            "completeness": integrity_report["completeness"],
+            "oscillation": integrity_report["oscillation"],
+        },
         "count": len(items),
         "needs_edit": sum(1 for item in items if item.get("needs_edit")),
         "items": items,
@@ -460,6 +481,81 @@ def stamp_clean(outdir: str) -> dict:
     return apply_edits(outdir, path)
 
 
+def write_edit_prompt(outdir: str, payload: dict | None = None) -> str:
+    """Write a local agent brief for filling remaining.json. No network call."""
+    if payload is None:
+        remaining_path = os.path.join(outdir, "remaining.json")
+        _reject_symlink(remaining_path)
+        with open(remaining_path, encoding="utf-8") as handle:
+            payload = json.load(handle)
+    targets = [item for item in payload.get("items") or [] if item.get("needs_edit")]
+    if not targets:
+        targets = list(payload.get("items") or [])
+    lines = [
+        "# 수정안 작성 안내",
+        "",
+        "이 파일은 로컬 안내다. 외부 모델로 문서를 보내지 않는다.",
+        "워크시트 칸을 직접 고치지 말고, 아래 형식의 JSON만 만든다.",
+        "",
+        f"- 목적: {payload.get('purpose') or '없음'}",
+        f"- 종결: {payload.get('ending') or '없음'}",
+        f"- 표현: {payload.get('expression') or '없음'}",
+        f"- 손볼 칸: {payload.get('needs_edit', 0)} / 미검토 {payload.get('count', 0)}",
+        "",
+        "## 지키거나 하지 말 것",
+        "",
+    ]
+    for item in payload.get("do_not") or []:
+        lines.append(f"- {item}")
+    if payload.get("prompt"):
+        lines.extend(["", "## 목적 지시", "", str(payload["prompt"]), ""])
+    integrity_report = payload.get("integrity") or {}
+    if integrity_report.get("completeness") or integrity_report.get("oscillation"):
+        lines.extend(["## 문서 신호", ""])
+        for item in integrity_report.get("completeness") or []:
+            lines.append(f"- 완전성 {item.get('id')}: {item.get('excerpt')}")
+        for item in integrity_report.get("oscillation") or []:
+            lines.append(
+                f"- 왔다갔다 {item.get('id')} [{item.get('topic')}]: "
+                f"{item.get('pole_a')} ↔ {item.get('pole_b')}"
+            )
+        lines.append("")
+    lines.extend(
+        [
+            "## 대상 문장",
+            "",
+        ]
+    )
+    for item in targets[:40]:
+        reason = ", ".join(item.get("needs_edit_reason") or []) or "검토"
+        lines.append(f"- `{item['idx']}` ({reason})")
+        lines.append(f"  - 원문: {item.get('original')}")
+        if item.get("hint"):
+            lines.append(f"  - 힌트: {item['hint']}")
+    if len(targets) > 40:
+        lines.append(f"- … 외 {len(targets) - 40}건은 remaining.json을 본다.")
+    lines.extend(
+        [
+            "",
+            "## 제출 형식",
+            "",
+            "파일 이름은 `edits.json`으로 두고 `--mode import --edits`로 가져온다.",
+            "고칠 게 없으면 `yun`을 비우고 `rule`에 `변경없음`을 적는다.",
+            "",
+            "```json",
+            "[",
+            '  {"idx": 3, "yun": "문장 하나.", "rule": "G-2"},',
+            '  {"idx": 4, "rule": "변경없음"}',
+            "]",
+            "```",
+            "",
+        ]
+    )
+    path = os.path.join(outdir, "remaining-prompt.md")
+    _atomic_text(path, "\n".join(lines))
+    return path
+
+
 def write_summary(outdir: str) -> dict:
     worksheet = os.path.join(outdir, "worksheet.md")
     segments_path = os.path.join(outdir, "segments.json")
@@ -523,6 +619,21 @@ def write_summary(outdir: str) -> dict:
         f"({summary['changed_units']}/{summary['compared_units']} 문자 단위)",
         "",
     ]
+    integrity_path = os.path.join(outdir, "integrity.json")
+    if os.path.isfile(integrity_path):
+        _reject_symlink(integrity_path)
+        with open(integrity_path, encoding="utf-8") as handle:
+            integrity_report = json.load(handle)
+        summary["integrity"] = {
+            "fail": integrity_report.get("fail"),
+            "warn": integrity_report.get("warn"),
+            "counts": integrity_report.get("counts") or {},
+        }
+        lines.append(
+            f"- 완전성: {summary['integrity']['counts'].get('completeness', 0)}건 · "
+            f"왔다갔다: {summary['integrity']['counts'].get('oscillation', 0)}건"
+        )
+        lines.append("")
     if changes:
         lines.append("## 변경")
         lines.append("")
@@ -544,6 +655,7 @@ def main(argv=None) -> int:
     ap.add_argument("--edits", default=None)
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
+    ap.add_argument("--emit-prompt", action="store_true")
     args = ap.parse_args(argv)
     outdir = os.path.abspath(args.outdir)
     if args.action == "export":
@@ -554,6 +666,8 @@ def main(argv=None) -> int:
         )
         if payload.get("batches"):
             print(f"  배치 {len(payload['batches'])}개 (size {args.batch_size})")
+        if args.emit_prompt:
+            print(f"  프롬프트 {write_edit_prompt(outdir, payload)}")
         return 0
     if args.action == "stamp-clean":
         result = stamp_clean(outdir)

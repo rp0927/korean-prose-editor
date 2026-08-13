@@ -63,8 +63,10 @@ python3 scripts/run_copyedit.py --outdir <run_dir> --mode stamp-clean
 python3 scripts/run_copyedit.py --outdir <run_dir> --mode finish
 ```
 
-마무리 단계는 문장 수, 변경량, 제한 문자, 종결문체, 용어 표기를 검사한다. 실패하면 종료 코드와
-`pipeline.json`의 `stage`, `exit_code`, `error`를 확인하고 해당 항목만 다시 고친다. `status`는 이
+마무리 단계는 문장 수, 변경량, 제한 문자, 종결문체, 용어 표기, 플레이스홀더, 같은 대상의 반대
+판단을 검사한다. 원문에 없던 빈칸 표기가 생기면 종료 코드 1이다. 왔다갔다 판단은
+`integrity.json`에 경고로 남긴다. 실패하면 종료 코드와 `pipeline.json`의 `stage`, `exit_code`,
+`error`를 확인하고 해당 항목만 다시 고친다. `status`는 이
 상태를 보여 주며, `pipeline.json`에 이전 finish 위치가 기록된 경우 그 경로도 출력한다. 실패한 글자
 감사 보고나 직전 finish 결과는 현재 결과와 혼동되지 않도록 `.previous-finish/attempt-*`로 이동할 수
 있다.
@@ -78,7 +80,7 @@ python3 scripts/run_copyedit.py --outdir <run_dir> --mode status
 | 모드 | 기능 |
 |---|---|
 | `prepare` | 분절, 힌트, 고정 교정, 미검토 목록 생성 |
-| `remaining` | 현재 워크시트에서 미검토 목록 재생성 |
+| `remaining` | 현재 워크시트에서 미검토 목록 재생성. `--emit-prompt`면 작성 안내 파일도 생성 |
 | `import` | 외부 수정안 반영 |
 | `stamp-clean` | 수정 불필요 항목을 검토 완료로 표시 |
 | `finish` | 재조립과 검증, 요약 생성 |

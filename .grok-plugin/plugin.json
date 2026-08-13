@@ -1,0 +1,21 @@
+{
+  "name": "korean-prose-editor",
+  "version": "1.0.0",
+  "description": "Local Korean prose copyeditor that preserves claims, numbers, quotes, and document structure. Use for /copyedit, Korean revision, and translationese cleanup.",
+  "author": {
+    "name": "Seong Gil Je",
+    "email": "rp0927@gmail.com",
+    "url": "https://github.com/rp0927"
+  },
+  "repository": "https://github.com/rp0927/korean-prose-editor",
+  "homepage": "https://github.com/rp0927/korean-prose-editor",
+  "license": "MIT",
+  "keywords": [
+    "korean-prose-editor",
+    "korean copyedit",
+    "copyedit korean"
+  ],
+  "skills": [
+    "."
+  ]
+}

@@ -1,5 +1,6 @@
 .github
 .gitignore
+.grok-plugin
 CONTRIBUTING.md
 LICENSE
 NOTICE
@@ -8,6 +9,7 @@ README.md
 SECURITY.md
 SKILL.md
 agents
+commands
 docs
 references
 release-files.txt

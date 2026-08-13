@@ -3,14 +3,18 @@
 > 원문의 주장과 근거는 지키고, 한국어 산문은 더 선명하게.
 
 [![CI](https://github.com/rp0927/korean-prose-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/rp0927/korean-prose-editor/actions/workflows/ci.yml)
-[v0.9.0-rc.1](https://github.com/rp0927/korean-prose-editor/releases/tag/v0.9.0-rc.1) ·
+[v1.0.0](https://github.com/rp0927/korean-prose-editor/releases/tag/v1.0.0) ·
 [MIT License](LICENSE) · Python 3.9 이상
 
 ## 어떤 서비스인가
 
 `korean-prose-editor`는 한국어 산문의 뜻과 근거를 유지하면서 맞춤법, 번역 흔적, 상투 표현, 문장
 밀도, 종결문체, 용어 표기와 문단 흐름을 점검하는 **로컬 편집 파이프라인이자 에이전트 스킬**이다.
-현재 공개 프리뷰 버전은 **v0.9.0-rc.1**이다.
+현재 공개 버전은 **v1.0.0**이다.
+
+A local-first Korean prose editor for Grok Build. It keeps claims, numbers, quotes, and document
+structure in place, then lets an agent revise one sentence at a time. The plugin does not host
+documents or call a remote writing API.
 
 웹에 문서를 올리고 결과를 받는 SaaS로 제공하지 않는다. Python CLI가 입력을 문장과 구조로 나누고, 편집
 상태를 파일로 기록하며, 결과를 다시 조립한 뒤 원문 보존 검사를 실행한다. 고정 표기처럼 판단 범위가
@@ -41,8 +45,8 @@
   → 목적·문체·편집 범위 계약
   → 고정 규칙 적용 + 에이전트 수정안 반영
   → 원래 구조로 재조립
-  → 수치·URL·인용·코드·문장 수·문체·용어 검사
-  → final.md + summary.md + changes.json
+  → 수치·URL·인용·코드·문장 수·문체·용어·완전성 검사
+  → final.md + summary.md + changes.json + integrity.json
 ```
 
 1. **구조를 먼저 보호한다.** Markdown 제목, 목록, 표, 인용, 코드 블록은 일반 산문과 분리한다.
@@ -83,6 +87,38 @@ none were copied or adapted from that repository. No implementation file is reta
 The standard MIT license text and short, commonplace language idioms may naturally match other projects.
 자세한 표기는 [NOTICE](NOTICE), 이용 조건은 [LICENSE](LICENSE)를 확인한다.
 
+## Grok Build 플러그인
+
+Grok에서 `/copyedit`나 “한국어 윤문”으로 쓰는 설치 경로다.
+
+```bash
+grok plugin install rp0927/korean-prose-editor --trust
+```
+
+공식 카탈로그에 올라간 뒤에는 아래도 같다.
+
+```bash
+grok plugin install korean-prose-editor@xai-official --trust
+```
+
+설치 후 새 세션에서 `korean-prose-editor` 스킬과 `/copyedit` 명령을 사용한다. 플러그인은 파일을
+복사할 뿐이며, 실행에는 이미 있는 `python3`(3.9 이상)가 필요하다.
+
+### Network endpoints
+
+None. The plugin does not send documents or telemetry to a remote service.
+
+### Credentials
+
+None. No API keys, OAuth, or account sign-in.
+
+### Runtime and trust
+
+- Runtime: Python 3.9+ standard library. No `pip install`.
+- Local files: the helper scripts read the input document and write a run directory.
+- Hooks / MCP / LSP: none.
+- Remote code download: none.
+
 ## 설치
 
 배포 압축을 로컬에서 풀거나 공개 저장소를 clone한 뒤 `korean-prose-editor` 디렉터리에서 실행한다.
@@ -122,7 +158,7 @@ python3 scripts/run_copyedit.py tests/sample_in.txt \
 python3 scripts/run_copyedit.py draft.txt \
   --new-run --mode prepare --purpose auto --runs-root ./local-runs
 
-python3 scripts/run_copyedit.py --outdir <run_dir> --mode status
+python3 scripts/run_copyedit.py --outdir <run_dir> --mode remaining --emit-prompt
 python3 scripts/run_copyedit.py --outdir <run_dir> --mode import --edits edits.json
 python3 scripts/run_copyedit.py --outdir <run_dir> --mode stamp-clean
 python3 scripts/run_copyedit.py --outdir <run_dir> --mode finish
@@ -143,9 +179,10 @@ python3 scripts/run_copyedit.py --outdir <run_dir> --mode finish
 | 상태 | 역할 | 주요 파일 |
 |---|---|---|
 | `prepare` | 입력 복사, 분절, 규칙 힌트 생성 | `segments.json`, `worksheet.md`, `remaining.json` |
+| `remaining` | 미검토 목록과 작성 안내 재생성 | `remaining.json`, `remaining-prompt.md` |
 | `import` | JSON 수정안을 워크시트에 반영 | `worksheet.md` |
 | `stamp-clean` | 검토했지만 수정하지 않은 문장을 명시 | `worksheet.md` |
-| `finish` | 재조립과 보존 검사를 수행 | `final.md`, `summary.md`, `changes.json` |
+| `finish` | 재조립과 보존·완전성 검사를 수행 | `final.md`, `summary.md`, `changes.json`, `integrity.json` |
 | `status` | 현재 단계·종료 코드·오류·파일·미검토 수, 이전 finish와 실패 산출물 위치를 보고 | 표준 출력 |
 
 전체 모드는 [PROCESS.md](PROCESS.md)에 정리되어 있다.
@@ -155,7 +192,7 @@ python3 scripts/run_copyedit.py --outdir <run_dir> --mode finish
 | 코드 | 뜻 |
 |---:|---|
 | 0 | 요청한 단계 완료 |
-| 1 | 문체·용어 또는 원문 보존 검사 실패 |
+| 1 | 문체·용어, 원문 보존, 또는 신규 플레이스홀더 검사 실패 |
 | 2 | 입력, 식별자, 문장 수 또는 수정안 형식 오류 |
 | 3 | 허용 범위를 넘는 변경량 |
 | 4 | 검토 표시가 없는 문장 |

@@ -56,6 +56,14 @@ class TestGuess(unittest.TestCase):
         purpose, _ = lp.guess_purpose("초록. 본 연구는 방법을 제시한다.", name="note.pdf")
         self.assertEqual(purpose, "paper")
 
+    def test_email_reply_cue(self):
+        purpose, _ = lp.guess_purpose("회신 드립니다. 첨부파일을 확인해 주세요.")
+        self.assertEqual(purpose, "email")
+
+    def test_report_lead_cue(self):
+        purpose, _ = lp.guess_purpose("결론부터 말하면 일정은 유지한다.")
+        self.assertEqual(purpose, "report")
+
     def test_default_column(self):
         purpose, reason = lp.guess_purpose("오늘은 날씨가 좋다. 내일은 비가 온다.")
         self.assertEqual(purpose, "column")

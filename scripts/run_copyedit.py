@@ -16,7 +16,7 @@ Modes:
 Usage:
   python3 run_copyedit.py INPUT --new-run [--purpose editorial]
   python3 run_copyedit.py INPUT --outdir DIR --mode prepare --purpose auto
-  python3 run_copyedit.py --outdir DIR --mode remaining
+  python3 run_copyedit.py --outdir DIR --mode remaining [--emit-prompt]
   python3 run_copyedit.py --outdir DIR --mode import --edits edits.json
   python3 run_copyedit.py --outdir DIR --mode finish
   python3 run_copyedit.py --outdir DIR --mode status
@@ -38,6 +38,7 @@ SKILL = os.path.dirname(SCRIPTS)
 sys.path.insert(0, SCRIPTS)
 
 import check_purpose as purpose_check  # noqa: E402
+import document_integrity as integrity  # noqa: E402
 import fill_worksheet as fill  # noqa: E402
 import draft_outline as draft  # noqa: E402
 import load_module as mods  # noqa: E402
@@ -64,7 +65,13 @@ STATE_JSON_NAMES = (
     "changes.json",
     "script_audit.json",
 )
-FINISH_ARTIFACTS = ("final.md", "summary.md", "changes.json", "script_audit.json")
+FINISH_ARTIFACTS = (
+    "final.md",
+    "summary.md",
+    "changes.json",
+    "script_audit.json",
+    "integrity.json",
+)
 ACTIVE_MUTATION_STAGES = frozenset(
     {
         "new-run",
@@ -787,6 +794,19 @@ def finish(outdir: str, *, warn_only_consistency: bool = False, allow_script: bo
         rc = vc.main(consistency)
         if rc:
             return fail(rc, "원문 보존 또는 일관성 검사 실패")
+        with open(candidate, encoding="utf-8") as handle:
+            after_text = handle.read()
+        with open(source_path, encoding="utf-8") as handle:
+            before_text = handle.read()
+        integrity_report = integrity.scan_text(
+            after_text,
+            baseline=before_text,
+            structure=contract.get("structure") if contract else None,
+        )
+        integrity.write_report(os.path.join(outdir, "integrity.json"), integrity_report)
+        print(integrity.render_report(integrity_report))
+        if integrity_report["fail"]:
+            return fail(1, "문서 완전성 검사 실패")
         ending_report = _candidate_ending_report(candidate, contract) if contract else None
         if ending_report and ending_report["explicit"] and ending_report["mismatched"]:
             print(
@@ -980,7 +1000,7 @@ def suggest_modules(outdir: str, input_path: str | None, *, purpose_id: str | No
     return 0
 
 
-def export_remaining(outdir: str) -> int:
+def export_remaining(outdir: str, *, emit_prompt: bool = False) -> int:
     if not os.path.isfile(os.path.join(outdir, "worksheet.md")):
         print("오류: worksheet.md 없음 — 먼저 prepare를 실행하세요.", file=sys.stderr)
         return 2
@@ -988,6 +1008,9 @@ def export_remaining(outdir: str) -> int:
     print(f"remaining {payload['count']} → {os.path.join(outdir, 'remaining.json')}")
     if payload.get("batches"):
         print(f"  배치 {len(payload['batches'])}개")
+    if emit_prompt:
+        prompt_path = rem.write_edit_prompt(outdir, payload)
+        print(f"  프롬프트 {prompt_path}")
     write_pipeline(
         outdir,
         remaining=payload["count"],
@@ -1032,6 +1055,8 @@ def status(outdir: str) -> int:
         "worksheet.md",
         "progress.json",
         "remaining.json",
+        "remaining-prompt.md",
+        "integrity.json",
         "voice_suggest.json",
         "module_suggest.json",
         "outline.md",
@@ -1155,6 +1180,11 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="확인한 이질 글자를 import/finish에서 명시적으로 허용",
     )
+    ap.add_argument(
+        "--emit-prompt",
+        action="store_true",
+        help="remaining 모드에서 에이전트 수정안 작성 안내를 파일로 남김",
+    )
     return ap
 
 
@@ -1203,7 +1233,7 @@ def _execute(args, outdir: str) -> int:
         )
 
     if args.mode == "remaining":
-        return export_remaining(outdir)
+        return export_remaining(outdir, emit_prompt=args.emit_prompt)
 
     if args.mode == "stamp-clean":
         _begin_mutation(outdir, "stamp-cleaning")

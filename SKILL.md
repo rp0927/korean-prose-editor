@@ -1,6 +1,6 @@
 ---
 name: korean-prose-editor
-description: "한국어 산문의 뜻과 근거를 유지하며 맞춤법, 번역 흔적, 상투 표현, 문장 밀도, 종결문체, 문단 흐름을 점검하고 윤문한다. /copyedit, 글 다듬기, 교정, 교열, 윤문 요청에 사용한다."
+description: "한국어 산문의 뜻과 근거를 유지하며 맞춤법, 번역 흔적, 상투 표현, 문장 밀도, 종결문체, 문단 흐름을 점검하고 윤문한다. /copyedit, 글 다듬기, 교정, 교열, 윤문, Korean copyedit, preserve claims, translationese."
 ---
 
 # Korean Prose Editor
@@ -33,13 +33,16 @@ description: "한국어 산문의 뜻과 근거를 유지하며 맞춤법, 번�
 
 ## 권장 실행
 
+에이전트는 아래를 한 사이클로 끝낸다. 사용자에게 모드 이름을 외우게 하지 않는다.
+
 ```bash
 python3 $SKILL/scripts/run_copyedit.py INPUT.txt \
   --new-run --mode prepare --purpose auto
+python3 $SKILL/scripts/run_copyedit.py --outdir "$run_dir" --mode remaining --emit-prompt
 ```
 
-명령이 출력한 run에서 `remaining.json`을 읽는다. `needs_edit`가 참인 항목만 수정안 JSON으로 만들고
-가져온다.
+`remaining.json`과 `remaining-prompt.md`를 읽는다. `needs_edit`가 참인 항목만 `edits.json`으로 만들고
+가져온다. 문서 신호(`integrity`)에 플레이스홀더나 왔다갔다 판단이 있으면 해당 문장을 우선 본다.
 
 ```bash
 python3 $SKILL/scripts/run_copyedit.py --outdir "$run_dir" --mode import --edits edits.json
@@ -48,7 +51,8 @@ python3 $SKILL/scripts/run_copyedit.py --outdir "$run_dir" --mode finish
 ```
 
 수정하지 않은 항목도 `rule: 변경없음`으로 검토 사실을 표시한다. 빈 수정문과 빈 규칙이 함께 남으면
-마무리 단계가 종료 코드 4로 중단된다.
+마무리 단계가 종료 코드 4로 중단된다. 마무리가 실패하면 종료 코드와 `pipeline.json`만 보고 해당
+항목을 고친 뒤 다시 `finish`한다.
 
 고정 규칙만 확인하는 스모크 테스트는 다음과 같다.
 
@@ -92,6 +96,13 @@ python3 $SKILL/scripts/run_copyedit.py INPUT.txt \
 전각 라틴과 일부 호환 문자는 정규화한다. 원문에 없던 한자, 가나, 키릴 문자가 결과에 생기면
 마무리 단계가 종료 코드 5로 중단된다. 원문에 있던 표기와 줄임표는 유지한다. 입력 특성상 필요한
 문자임을 확인한 경우에만 `--allow-script`를 사용한다.
+
+## 문서 완전성과 왔다갔다 판단
+
+마무리 단계는 결과 본문에서 플레이스홀더, 빈 제목, 목적 골격 단서, 같은 대상의 반대 판단을 본다.
+원문에 없던 `TBD`나 `(확인 필요)`가 생기면 종료 코드 1로 중단한다. 필수/선택처럼 같은 대상이
+문서를 오가며 뒤집히면 `integrity.json`에 경고로 남긴다. 한 문장 안의 `아니라` 대조는 번복으로
+보지 않는다. 이 검사는 신호를 남길 뿐 문장을 자동으로 다시 쓰지 않는다.
 
 ## 완료 보고
 
