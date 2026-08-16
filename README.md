@@ -3,14 +3,14 @@
 > 원문의 주장과 근거는 지키고, 한국어 산문은 더 선명하게.
 
 [![CI](https://github.com/rp0927/korean-prose-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/rp0927/korean-prose-editor/actions/workflows/ci.yml)
-[v1.0.0](https://github.com/rp0927/korean-prose-editor/releases/tag/v1.0.0) ·
+[v1.0.1](https://github.com/rp0927/korean-prose-editor/releases/tag/v1.0.1) ·
 [MIT License](LICENSE) · Python 3.9 이상
 
 ## 어떤 서비스인가
 
 `korean-prose-editor`는 한국어 산문의 뜻과 근거를 유지하면서 맞춤법, 번역 흔적, 상투 표현, 문장
 밀도, 종결문체, 용어 표기와 문단 흐름을 점검하는 **로컬 편집 파이프라인이자 에이전트 스킬**이다.
-현재 공개 버전은 **v1.0.0**이다.
+현재 공개 버전은 **v1.0.1**이다.
 
 A local-first Korean prose editor for Grok Build. It keeps claims, numbers, quotes, and document
 structure in place, then lets an agent revise one sentence at a time. The plugin does not host
@@ -234,12 +234,11 @@ print("JSON OK")
 PY
 ```
 
-CI는 Python 3.9–3.13에서 같은 단위 테스트를 실행한다. 선택형 스킬 검증기가 제공된 환경에서는
-`SKILL_VALIDATOR`에 해당 스크립트 경로를 지정해 추가 검사를 실행할 수 있다.
+CI는 이 저장소 루트의 `.github/workflows/ci.yml`이 Python 3.9–3.13에서 같은 단위 테스트를
+실행한다. 선택형 스킬 검증기가 제공된 환경에서는 `SKILL_VALIDATOR`에 해당 스크립트 경로를
+지정해 추가 검사를 실행할 수 있다.
 
-독립 저장소로 내보낼 때는 이 디렉터리 자체를 저장소 루트로 삼는다. 현재 모노레포 안의 중첩된
-`.github/workflows/ci.yml`은 GitHub Actions가 자동 발견하지 않으므로, 별도 공개 저장소의 루트로
-복사한 뒤 Actions 결과를 다시 확인한다. 검증된 압축 파일은 다음 명령으로 만든다.
+검증된 압축 파일은 다음 명령으로 만든다.
 
 ```bash
 bash scripts/archive_learning_data.sh --output ./release-artifacts
