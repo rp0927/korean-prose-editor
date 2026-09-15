@@ -156,13 +156,17 @@ python3 scripts/run_copyedit.py tests/sample_in.txt \
 
 ```bash
 python3 scripts/run_copyedit.py draft.txt \
-  --new-run --mode prepare --purpose auto --runs-root ./local-runs
+  --new-run --mode prepare --purpose auto --emit-prompt --runs-root ./local-runs
 
-python3 scripts/run_copyedit.py --outdir <run_dir> --mode remaining --emit-prompt
 python3 scripts/run_copyedit.py --outdir <run_dir> --mode import --edits edits.json
 python3 scripts/run_copyedit.py --outdir <run_dir> --mode stamp-clean
 python3 scripts/run_copyedit.py --outdir <run_dir> --mode finish
 ```
+
+준비 단계가 작성 안내까지 만들므로 바로 `remaining-prompt.md`를 읽는다. 안내에 분할 파일이 있으면
+하나씩 읽어 수정안을 한 `edits.json`에 모은 뒤 한 번에 import한다. import 뒤에는 분할 파일 이름이
+재배정되므로 이전 목록을 계속 따라가지 않는다. 분할 파일이 없으면 `remaining.json`을 읽는다. 목록을 다시 만들 때는
+`--outdir <run_dir> --mode remaining --emit-prompt`를 사용한다.
 
 `edits.json`은 문장 번호와 수정 결과를 담는다. `yun`·`rule`에는 줄바꿈, NUL, 양방향 제어 문자처럼
 기록 구조를 흐릴 수 있는 제어 문자를 넣지 않는다.
@@ -178,7 +182,7 @@ python3 scripts/run_copyedit.py --outdir <run_dir> --mode finish
 
 | 상태 | 역할 | 주요 파일 |
 |---|---|---|
-| `prepare` | 입력 복사, 분절, 규칙 힌트 생성 | `segments.json`, `worksheet.md`, `remaining.json` |
+| `prepare` | 입력 복사, 분절, 규칙 힌트 생성. `--emit-prompt`로 작성 안내도 생성 | `segments.json`, `worksheet.md`, `remaining.json`, 선택적 `remaining-prompt.md` |
 | `remaining` | 미검토 목록과 작성 안내 재생성 | `remaining.json`, `remaining-prompt.md` |
 | `import` | JSON 수정안을 워크시트에 반영 | `worksheet.md` |
 | `stamp-clean` | 검토했지만 수정하지 않은 문장을 명시 | `worksheet.md` |
@@ -186,6 +190,7 @@ python3 scripts/run_copyedit.py --outdir <run_dir> --mode finish
 | `status` | 현재 단계·종료 코드·오류·파일·미검토 수, 이전 finish와 실패 산출물 위치를 보고 | 표준 출력 |
 
 전체 모드는 [PROCESS.md](PROCESS.md)에 정리되어 있다.
+호스트 모델이나 추론 설정을 바꿀 때는 [모델 평가 기준](docs/model-evaluation.md)을 따른다.
 
 ## 종료 코드
 

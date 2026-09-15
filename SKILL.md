@@ -37,12 +37,16 @@ description: "한국어 산문의 뜻과 근거를 유지하며 맞춤법, 번�
 
 ```bash
 python3 $SKILL/scripts/run_copyedit.py INPUT.txt \
-  --new-run --mode prepare --purpose auto
-python3 $SKILL/scripts/run_copyedit.py --outdir "$run_dir" --mode remaining --emit-prompt
+  --new-run --mode prepare --purpose auto --emit-prompt
 ```
 
-`remaining.json`과 `remaining-prompt.md`를 읽는다. `needs_edit`가 참인 항목만 `edits.json`으로 만들고
-가져온다. 문서 신호(`integrity`)에 플레이스홀더나 왔다갔다 판단이 있으면 해당 문장을 우선 본다.
+`remaining-prompt.md`를 먼저 읽는다. 분할 파일이 있으면 안내의 파일 목록을 따라 한 파일씩 읽고,
+없으면 `remaining.json`을 읽는다. `needs_edit`가 참인 항목만 `edits.json`으로 만들어 가져온다.
+문서 신호에 플레이스홀더나 왔다갔다 판단이 있으면 해당 문장을 우선 본다. 원래 `idx`를 유지하고
+모든 분할 파일을 검토한다. 미리보기 40문장만 보고 마치지 않는다.
+현재 목록의 모든 수정안을 하나의 `edits.json`에 모은 뒤 `import`를 한 번 실행한다. `import`는
+남은 분할 파일 이름을 재배정하므로 반영 후 이전 목록을 계속 따라가지 않는다.
+작업 중 목록을 다시 만들 때는 `--outdir "$run_dir" --mode remaining --emit-prompt`를 쓴다.
 
 ```bash
 python3 $SKILL/scripts/run_copyedit.py --outdir "$run_dir" --mode import --edits edits.json

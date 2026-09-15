@@ -15,7 +15,7 @@ Modes:
 
 Usage:
   python3 run_copyedit.py INPUT --new-run [--purpose editorial]
-  python3 run_copyedit.py INPUT --outdir DIR --mode prepare --purpose auto
+  python3 run_copyedit.py INPUT --outdir DIR --mode prepare --purpose auto --emit-prompt
   python3 run_copyedit.py --outdir DIR --mode remaining [--emit-prompt]
   python3 run_copyedit.py --outdir DIR --mode import --edits edits.json
   python3 run_copyedit.py --outdir DIR --mode finish
@@ -486,7 +486,13 @@ def save_contract(
     return contract
 
 
-def prepare(input_path: str, outdir: str, *, mark_rest_unchanged: bool = False) -> int:
+def prepare(
+    input_path: str,
+    outdir: str,
+    *,
+    mark_rest_unchanged: bool = False,
+    emit_prompt: bool = False,
+) -> int:
     source_path, source_sha256 = _snapshot_source(input_path, outdir)
     write_pipeline(
         outdir,
@@ -555,6 +561,9 @@ def prepare(input_path: str, outdir: str, *, mark_rest_unchanged: bool = False) 
     if suggest_counts:
         bits = [f"{name} {count}" for name, count in sorted(suggest_counts.items(), key=lambda kv: (-kv[1], kv[0]))]
         print("문장 어투 제안: " + ", ".join(bits))
+    if emit_prompt:
+        prompt_path = rem.write_edit_prompt(outdir, remaining)
+        print(f"  프롬프트 {prompt_path}")
     write_pipeline(
         outdir,
         stage="prepare" if not mark_rest_unchanged else "deterministic-prepare",
@@ -1183,7 +1192,7 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--emit-prompt",
         action="store_true",
-        help="remaining 모드에서 에이전트 수정안 작성 안내를 파일로 남김",
+        help="prepare/remaining 모드에서 에이전트 수정안 작성 안내를 파일로 남김",
     )
     return ap
 
@@ -1361,6 +1370,7 @@ def _execute(args, outdir: str) -> int:
         source_path,
         outdir,
         mark_rest_unchanged=(args.mode == "deterministic"),
+        emit_prompt=(args.emit_prompt and args.mode == "prepare"),
     )
     if rc:
         return rc

@@ -5,8 +5,13 @@
 | 레이어 | 플래그 | 역할 | 자동 선택의 기본값 |
 |---|---|---|---|
 | 맞춤법 | `--grammar` | 고정 오탈자와 문맥형 문법 후보 | `standard` |
-| 표현 | `--expression` | 번역 흔적과 군더더기 처리 범위 | `preserve` |
+| 표현 | `--expression` | 번역 흔적과 군더더기 처리 범위 | 목적·내용 단서 우선, 단서가 없으면 `preserve` |
 | 형식 | `--format` | 목적별 빈 초안의 구간 순서 | 목적 대응표 |
+
+`auto`는 목적과 문장 단서를 함께 평가한다. 예를 들어 `column`·`digest`는 `tighten`에 가점을 준다.
+목적 단서가 없는 문서는 `column`으로 분류되므로 표현도 `tighten`으로 선택될 수 있다. 실제 선택과
+이유는 `contract.json`에서 확인한다. 원문의 말투와 길이를 우선하려면 `--expression preserve`를
+명시한다. `tighten`·`humanize`의 `needs_edit` 표시는 검토 의무이며, 검토 후 `변경없음`을 선택할 수 있다.
 
 ```bash
 python3 scripts/load_module.py --list

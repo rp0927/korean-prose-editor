@@ -21,7 +21,7 @@
 
 ```bash
 python3 scripts/run_copyedit.py input.txt \
-  --new-run --mode prepare --purpose auto --runs-root ./local-runs
+  --new-run --mode prepare --purpose auto --emit-prompt --runs-root ./local-runs
 ```
 
 출력된 `run_dir`을 이후 명령의 `--outdir`에 전달한다. run에는 원문 사본이 들어가므로 공유 범위를
@@ -36,12 +36,18 @@ python3 scripts/run_copyedit.py input.txt \
 | `segments.json` | 구조 구간과 편집 대상 문장 |
 | `worksheet.md` | 문장별 원문, 수정문, 규칙 |
 | `remaining.json` | 아직 판단이 필요한 항목 |
+| `remaining-prompt.md` | `--emit-prompt` 사용 시 작성 안내와 분할 파일 목록 |
 | `progress.json` | 단계와 미검토 개수 |
 | `pipeline.json` | 원문 해시, 현재 단계, 마지막 종료 코드와 오류 |
 
 ## 2. 수정안 반영하기
 
-`remaining.json`에서 `needs_edit`가 참인 항목을 검토한다. 결과는 JSON 또는 JSONL로 작성한다.
+`remaining-prompt.md`를 읽고 안내된 분할 파일, 또는 분할 파일이 없을 때 `remaining.json`에서
+`needs_edit`가 참인 항목을 검토한다. `remaining.json`의 `batches`는 생성된 분할 파일 이름을
+기록한다. 파일의 원래 `idx`를 유지하고 모두 처리했는지 확인한다. 결과는 JSON 또는 JSONL로 작성한다.
+현재 목록의 모든 분할 파일을 먼저 검토하고 수정안을 한 파일에 모아 한 번에 import한다.
+import 뒤에는 남은 문장을 기준으로 분할 파일 이름이 재배정된다. 추가 검토가 필요하면
+`--mode remaining --emit-prompt`로 목록과 안내를 새로 만든 뒤 읽는다.
 
 ```json
 [
@@ -79,7 +85,7 @@ python3 scripts/run_copyedit.py --outdir <run_dir> --mode status
 
 | 모드 | 기능 |
 |---|---|
-| `prepare` | 분절, 힌트, 고정 교정, 미검토 목록 생성 |
+| `prepare` | 분절, 힌트, 고정 교정, 미검토 목록 생성. `--emit-prompt`면 같은 목록으로 작성 안내도 생성 |
 | `remaining` | 현재 워크시트에서 미검토 목록 재생성. `--emit-prompt`면 작성 안내 파일도 생성 |
 | `import` | 외부 수정안 반영 |
 | `stamp-clean` | 수정 불필요 항목을 검토 완료로 표시 |

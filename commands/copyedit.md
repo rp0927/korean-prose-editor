@@ -31,8 +31,8 @@ argument-hint: "[UTF-8 파일경로] [목적: editorial|column|explainer|paper|r
 
 위 입력에 대해 **korean-prose-editor**를 실행한다. `PROCESS.md`를 따르고, 다음 가드를 지킨다.
 
-- 먼저 `$SKILL/scripts/run_copyedit.py INPUT --new-run --mode prepare --purpose auto`로 run을 만들고
-  `--mode remaining --emit-prompt`로 작성 안내를 만든다. 사용자가 목적을 지정했다면 그 목적의
+- 먼저 `$SKILL/scripts/run_copyedit.py INPUT --new-run --mode prepare --purpose auto --emit-prompt`로
+  run과 작성 안내를 만든다. 사용자가 목적을 지정했다면 그 목적의
   형식이 본문 단서보다 우선한다. 초안 골격은 `--mode draft`를 사용한다. 어투를 끄려면
   `--voice none`을 쓴다. 목록은 `python3 $SKILL/scripts/load_module.py --list`로 본다.
 - `remaining.json`의 미검토 문장만 읽고 edits JSON을 `--mode import`로 반영한다. 워크시트 칸을

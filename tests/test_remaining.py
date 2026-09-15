@@ -86,6 +86,125 @@ class TestExportRemaining(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertTrue(os.path.isfile(os.path.join(outdir, "remaining.json")))
 
+    def test_batch_manifest_persists_and_covers_original_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outdir = _prepare(tmp, "# 제목\n\n첫 문장이다.\n둘째 문장이다.\n셋째 문장이다.\n")
+            payload = rem.export_remaining(outdir, batch_size=2)
+            with open(os.path.join(outdir, "remaining.json"), encoding="utf-8") as handle:
+                saved = json.load(handle)
+            self.assertEqual(saved, payload)
+            ids = []
+            for name in saved["batches"]:
+                with open(os.path.join(outdir, name), encoding="utf-8") as handle:
+                    batch = json.load(handle)
+                ids.extend(item["idx"] for item in batch["items"])
+            self.assertEqual(ids, [item["idx"] for item in saved["items"]])
+            self.assertEqual(len(ids), len(set(ids)))
+            prompt_path = rem.write_edit_prompt(outdir)
+            with open(prompt_path, encoding="utf-8") as handle:
+                prompt = handle.read()
+            for name in saved["batches"]:
+                self.assertIn(name, prompt)
+            rem.export_remaining(outdir, batch_size=40)
+            with open(os.path.join(outdir, "remaining.json"), encoding="utf-8") as handle:
+                self.assertEqual(json.load(handle)["batches"], [])
+            for name in saved["batches"]:
+                self.assertFalse(os.path.exists(os.path.join(outdir, name)))
+
+    def test_collect_all_batches_before_import_finishes_without_skipped_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = "# 기록\n\n" + "내일은 비가 온다.\n" * 85
+            outdir = _prepare(tmp, source, extra=["--emit-prompt"])
+            with open(os.path.join(outdir, "remaining.json"), encoding="utf-8") as handle:
+                payload = json.load(handle)
+            self.assertEqual(payload["count"], 85)
+            self.assertEqual(len(payload["batches"]), 3)
+            edits = []
+            for name in payload["batches"]:
+                with open(os.path.join(outdir, name), encoding="utf-8") as handle:
+                    batch = json.load(handle)
+                edits.extend({"idx": item["idx"], "rule": "변경없음"} for item in batch["items"])
+            self.assertEqual([edit["idx"] for edit in edits], [item["idx"] for item in payload["items"]])
+            edits_path = _write(tmp, "edits.json", json.dumps(edits, ensure_ascii=False))
+            for argv in (["--mode", "import", "--edits", edits_path], ["--mode", "finish"]):
+                result = subprocess.run(
+                    [sys.executable, RUNNER, "--outdir", outdir] + argv,
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            with open(os.path.join(outdir, "remaining.json"), encoding="utf-8") as handle:
+                remaining = json.load(handle)
+            self.assertEqual(remaining["count"], 0)
+            self.assertEqual(remaining["batches"], [])
+            with open(os.path.join(outdir, "final.md"), encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), source)
+            with open(os.path.join(outdir, "pipeline.json"), encoding="utf-8") as handle:
+                state = json.load(handle)
+            self.assertEqual(state["stage"], "finish")
+            self.assertEqual(state["exit_code"], 0)
+
+    def test_prompt_deduplicates_only_identical_preservation_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rules = ["수치를 유지한다.", "인용과 수치를 유지한다.", "수치를 유지한다.",
+                     "인용과 수치의 순서를 유지한다."]
+            payload = {"do_not": rules[:], "items": [], "count": 0, "needs_edit": 0}
+            prompt_path = rem.write_edit_prompt(tmp, payload)
+            with open(prompt_path, encoding="utf-8") as handle:
+                prompt = handle.read()
+            self.assertEqual(payload["do_not"], rules)
+            expected = "- 수치를 유지한다.\n- 인용과 수치를 유지한다.\n- 인용과 수치의 순서를 유지한다.\n"
+            self.assertIn(expected, prompt)
+            self.assertEqual(prompt.count("- 수치를 유지한다.\n"), 1)
+
+    def test_prepare_prompt_matches_two_step_workflow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = "# 제목\n\n" + "내일은 비가 온다.\n" * 41
+            source += '\n기록에는 "변경 금지"와 `item_id`가 있다.\n'
+            inp = _write(tmp, "in.txt", source)
+            dirs = [os.path.join(tmp, name) for name in ("one", "two")]
+            for outdir in dirs:
+                argv = [sys.executable, RUNNER, inp, "--outdir", outdir,
+                        "--mode", "prepare", "--purpose", "column"]
+                if outdir == dirs[0]:
+                    argv.append("--emit-prompt")
+                result = subprocess.run(argv, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertFalse(os.path.exists(os.path.join(dirs[1], "remaining-prompt.md")))
+            result = subprocess.run(
+                [sys.executable, RUNNER, "--outdir", dirs[1], "--mode", "remaining", "--emit-prompt"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            for name in ("01_input.txt", "segments.json", "worksheet.md", "contract.json",
+                         "remaining.json", "remaining-001.json", "remaining-002.json",
+                         "remaining-prompt.md"):
+                with open(os.path.join(dirs[0], name), "rb") as first:
+                    expected = first.read()
+                with open(os.path.join(dirs[1], name), "rb") as second:
+                    self.assertEqual(expected, second.read(), name)
+            with open(os.path.join(dirs[0], "remaining.json"), encoding="utf-8") as handle:
+                payload = json.load(handle)
+            self.assertEqual(payload["count"], 42)
+            self.assertEqual(len(payload["batches"]), 2)
+
+    def test_prepare_prompt_refuses_symlink_destination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inp = _write(tmp, "in.txt", "내일은 비가 온다.\n")
+            sentinel = _write(tmp, "sentinel.txt", "untouched")
+            outdir = os.path.join(tmp, "run")
+            os.mkdir(outdir)
+            os.symlink(sentinel, os.path.join(outdir, "remaining-prompt.md"))
+            result = subprocess.run(
+                [sys.executable, RUNNER, inp, "--outdir", outdir, "--mode", "prepare", "--emit-prompt"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            with open(sentinel, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "untouched")
+            self.assertIn("심볼릭 링크", result.stderr)
+            self.assertFalse(os.path.exists(os.path.join(outdir, "01_input.txt")))
+            self.assertFalse(os.path.exists(os.path.join(outdir, "pipeline.json")))
+
 
 class TestImportEdits(unittest.TestCase):
     def test_rejects_changed_number_before_writing_worksheet(self):

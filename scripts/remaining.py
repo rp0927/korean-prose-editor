@@ -282,8 +282,8 @@ def export_remaining(outdir: str, *, batch_size: int = DEFAULT_BATCH_SIZE) -> di
     }
     _clear_batches(outdir)
     out_path = os.path.join(outdir, "remaining.json")
-    _atomic_json(out_path, payload)
     payload["batches"] = write_batches(outdir, payload, batch_size)
+    _atomic_json(out_path, payload)
     return payload
 
 
@@ -505,8 +505,11 @@ def write_edit_prompt(outdir: str, payload: dict | None = None) -> str:
         "## 지키거나 하지 말 것",
         "",
     ]
+    shown = []
     for item in payload.get("do_not") or []:
-        lines.append(f"- {item}")
+        if item not in shown:
+            lines.append(f"- {item}")
+            shown.append(item)
     if payload.get("prompt"):
         lines.extend(["", "## 목적 지시", "", str(payload["prompt"]), ""])
     integrity_report = payload.get("integrity") or {}
@@ -533,7 +536,19 @@ def write_edit_prompt(outdir: str, payload: dict | None = None) -> str:
         if item.get("hint"):
             lines.append(f"  - 힌트: {item['hint']}")
     if len(targets) > 40:
-        lines.append(f"- … 외 {len(targets) - 40}건은 remaining.json을 본다.")
+        rest = "아래 분할 파일" if payload.get("batches") else "remaining.json"
+        lines.append(f"- … 외 {len(targets) - 40}건은 {rest}을 본다.")
+    if payload.get("batches"):
+        lines.extend([
+            "",
+            "## 분할 파일",
+            "",
+            "아래 파일을 하나씩 읽어 모든 idx를 검토한다. 위 문장은 미리보기이며 전체가 아니다.",
+            "모든 분할 파일의 수정안을 하나의 edits.json에 모은 뒤 import를 한 번 실행한다.",
+            "import 뒤에는 분할 파일 이름이 재배정되므로 이전 목록을 계속 따라가지 않는다.",
+            "원래 idx를 유지하고, 중복·누락을 확인한 뒤 문서 전체 보존 검사를 마친다.",
+        ])
+        lines.extend(f"- `{name}`" for name in payload["batches"])
     lines.extend(
         [
             "",
