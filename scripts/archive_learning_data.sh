@@ -50,6 +50,8 @@ if [ -e "$ARCHIVE" ]; then
   exit 2
 fi
 
+python3 "$SKILL_DIR/scripts/validate_release.py" "$SKILL_DIR"
+
 mkdir "$PACKAGE_DIR"
 COPYFILE_DISABLE=1 tar \
   --exclude='__pycache__' \
@@ -57,6 +59,12 @@ COPYFILE_DISABLE=1 tar \
   --exclude='._*' \
   --exclude='_workspace' \
   --exclude='_archives' \
+  --exclude='.git' \
+  --exclude='local-runs' \
+  --exclude='release-artifacts' \
+  --exclude='.previous-finish' \
+  --exclude='.mypy_cache' \
+  --exclude='.pytest_cache' \
   -cf - \
   -C "$SKILL_DIR" \
   -T "$MANIFEST" |

@@ -29,6 +29,11 @@ REQUIRED_DOCUMENTS: Tuple[str, ...] = (
     "NOTICE",
     "SECURITY.md",
     "CONTRIBUTING.md",
+    "SKILL.md",
+    ".grok-plugin/plugin.json",
+    "commands/copyedit.md",
+    "agents/copyedit.md",
+    "release-files.txt",
 )
 
 # These directories are runtime state or tool caches, not release inputs.
@@ -163,7 +168,44 @@ def iter_package_entries(root: Path) -> Iterator[Path]:
                 kept_directories.append(name)
         directory_names[:] = kept_directories
         for name in sorted(file_names):
+            # Linked worktrees store Git metadata in a file, not a directory.
+            if name == ".git" and current_path == root:
+                continue
             yield current_path / name
+
+
+def _check_release_manifest(root: Path) -> List[Finding]:
+    """Require the archive allowlist to include the plugin's public entrypoints."""
+    manifest_path = root / "release-files.txt"
+    if not manifest_path.is_file():
+        return []  # Reported with the other required files.
+    findings: List[Finding] = []
+    included: List[str] = []
+    for line, raw in enumerate(manifest_path.read_text(encoding="utf-8").splitlines(), 1):
+        entry = raw
+        if not entry:
+            continue
+        relative = Path(entry)
+        if (
+            entry != entry.strip()
+            or entry.startswith(("-", "#"))
+            or "\\" in entry
+            or relative.is_absolute()
+            or relative == Path(".")
+            or ".." in relative.parts
+            or any(part in EXCLUDED_DIRECTORIES for part in relative.parts)
+        ):
+            findings.append(Finding("release-manifest", "release-files.txt", "Unsafe archive entry: {}.".format(entry), line))
+            continue
+        candidate = root / relative
+        if not candidate.exists():
+            findings.append(Finding("release-manifest", "release-files.txt", "Archive entry does not exist: {}.".format(entry), line))
+            continue
+        included.append(relative.as_posix().rstrip("/"))
+    for required in REQUIRED_DOCUMENTS:
+        if not any(required == entry or required.startswith(entry + "/") for entry in included):
+            findings.append(Finding("release-manifest", "release-files.txt", "Archive omits required file: {}.".format(required)))
+    return findings
 
 
 def _is_within(path: Path, root: Path) -> bool:
@@ -325,6 +367,8 @@ def validate_release(root: Path, check_shell: bool = True) -> ValidationReport:
             findings.append(
                 Finding("required-document", document, "Required public document is missing.")
             )
+
+    findings.extend(_check_release_manifest(root))
 
     bash_path = shutil.which("bash") if check_shell else None
     if check_shell and not bash_path:

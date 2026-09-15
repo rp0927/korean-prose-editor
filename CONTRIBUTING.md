@@ -15,7 +15,12 @@
 python3 -m compileall -q scripts tests
 python3 scripts/validate_release.py --json
 python3 -m unittest discover -s tests -p 'test*.py' -q
+bash scripts/archive_learning_data.sh
 ```
+
+검증기는 worktree의 `.git` 메타데이터를 제외하며, 배포 명세에 스킬·명령·에이전트와 플러그인
+매니페스트가 포함됐는지 검사한다. CI는 압축을 다시 풀어 같은 검증과 테스트를 실행한다.
+공식 카탈로그 반영과 승인 대기 진단은 [마켓플레이스 유지보수](docs/marketplace-maintenance.md)를 따른다.
 
 ## 변경 원칙
 

@@ -3,14 +3,14 @@
 > 원문의 주장과 근거는 지키고, 한국어 산문은 더 선명하게.
 
 [![CI](https://github.com/rp0927/korean-prose-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/rp0927/korean-prose-editor/actions/workflows/ci.yml)
-[v1.0.1](https://github.com/rp0927/korean-prose-editor/releases/tag/v1.0.1) ·
+[공개 릴리스](https://github.com/rp0927/korean-prose-editor/releases) ·
 [MIT License](LICENSE) · Python 3.9 이상
 
 ## 어떤 서비스인가
 
 `korean-prose-editor`는 한국어 산문의 뜻과 근거를 유지하면서 맞춤법, 번역 흔적, 상투 표현, 문장
 밀도, 종결문체, 용어 표기와 문단 흐름을 점검하는 **로컬 편집 파이프라인이자 에이전트 스킬**이다.
-현재 공개 버전은 **v1.0.1**이다.
+작업 트리 버전은 `.grok-plugin/plugin.json`, 발행된 버전은 위 공개 릴리스에서 확인한다.
 
 A local-first Korean prose editor for Grok Build. It keeps claims, numbers, quotes, and document
 structure in place, then lets an agent revise one sentence at a time. The plugin does not host
