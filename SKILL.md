@@ -11,7 +11,7 @@ description: "한국어 산문의 뜻과 근거를 유지하며 맞춤법, 번�
 
 ## 먼저 정할 계약
 
-1. 목적: `editorial|column|explainer|paper|report|email|digest`
+1. 목적: `editorial|column|explainer|paper|report|report-bok|email|digest`
 2. 작업 범위: 진단만, 보존 윤문, 구조 윤문
 3. 유지할 항목: 주장, 수치, 날짜, 고유명사, 인용, URL, 코드
 4. 종결문체와 독자
@@ -77,6 +77,7 @@ python3 $SKILL/scripts/run_copyedit.py INPUT.txt \
 
 - 표기와 문법: [grammar-rules.md](references/grammar-rules.md)
 - 번역 흔적: [translationese-rules.md](references/translationese-rules.md)
+- 전보문체 복원(조사·어미 생략, 명사구 종결): [fluent-korean-rules.md](references/fluent-korean-rules.md)
 - 자동 생성 문구: [ai-style-rules.md](references/ai-style-rules.md)
 - 문장 밀도: [sentence-rules.md](references/sentence-rules.md)
 - 목적 계약: [purposes.md](references/purposes.md)

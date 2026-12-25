@@ -1,6 +1,6 @@
 {
-  "version": "2.0",
-  "updated": "2026-07-16",
+  "version": "2.1",
+  "updated": "2026-08-20",
   "description": "korean-prose-editor가 사용하는 문체 패턴 레지스트리. 탐지기와 회피 규칙 생성기의 단일 원본이다.",
   "severity_levels": {
     "HARD": "즉시 FAIL (exit 1) — 의미 왜곡/상스러움/극도 모호",
@@ -15,7 +15,7 @@
       "pattern": "((조항|문구|키워드|값|축|근거|내용|텍스트|카피|copyright|footer|메모리|단계|합의|교훈|일정|기준|규칙|조건|설정|코드|링크|URL|태그|라벨|인용|출처|수치|데이터|이미지|도표|표시|강조|항목|메시지|프롬프트|피드백)[^\\n.!?]{0,40}박(다|는다|아|힌|아두|혀있|아야))|(일이[^\\n.!?]{0,30}박혔)|([0-9.]+초에[^\\n.!?]{0,15}박(다|는다|아|힌|아두|혀있|아야))",
       "exclude": "```",
       "allow": "[\"'「][^\"'」]{0,20}박다[^\"'」]{0,20}[\"'」]|박다[·,/]",
-      "allow_note": "틱을 인용해 금지하는 메타 참조(따옴표 안 사전형·나열형)",
+      "allow_note": "패턴을 인용해 금지하는 메타 참조(따옴표 안 사전형·나열형)",
       "message": "한 동사로 여러 동작을 뭉뚱그린 표현 — 문맥에 맞는 구체 동사 권장",
       "replacements": [
         "명시",
@@ -140,6 +140,76 @@
         "처리합니다"
       ],
       "guide_ref": "style-pattern-guide.md#명사화와-되다-남용"
+    },
+    {
+      "id": "connective-ending",
+      "category": "telegraphic-style",
+      "severity": "SOFT",
+      "pattern": "(하며|하고|이며|되며|으며|는데|지만)\\.\\s*$",
+      "exclude": "^\\s*([-*#>|]|[0-9]+\\.)",
+      "message": "연결어미로 문장이 끝남 — 서술어와 종결어미로 완결 (fluent-korean F-2)",
+      "replacements": [],
+      "examples_bad": [
+        "로그를 확인하고.",
+        "원인은 지연이며."
+      ],
+      "examples_good": [
+        "로그를 확인하고 원인을 기록합니다.",
+        "원인은 지연이며, 다음 주에 해소된다."
+      ],
+      "guide_ref": "fluent-korean-rules.md#f-2-명사구연결어미로-문장을-끝내지-않기"
+    },
+    {
+      "id": "nounphrase-ending",
+      "category": "telegraphic-style",
+      "severity": "MONITOR",
+      "pattern": "[가-힣] ?(필요|완료|예정|가능|필수|금지|됨|함|임)\\.?\\s*$",
+      "exclude": "^\\s*([-*#>|ㅇ○•·※⚠]|[0-9]+\\.)|^[A-Za-z_-]+:",
+      "message": "[monitor] 산문 줄이 명사구로 끝남(전보문체) — 서술어·종결어미로 완결 권고 (개조식 문서·목록은 제외)",
+      "replacements": [],
+      "examples_bad": [
+        "설정 변경 후 재시작 필요.",
+        "1차 검증 완료"
+      ],
+      "examples_good": [
+        "설정을 변경한 뒤에는 재시작해야 합니다.",
+        "1차 검증을 마쳤습니다."
+      ],
+      "guide_ref": "fluent-korean-rules.md#f-2-명사구연결어미로-문장을-끝내지-않기"
+    },
+    {
+      "id": "genitive-chain",
+      "category": "telegraphic-style",
+      "severity": "MONITOR",
+      "pattern": "의 [^.!?,]{1,12}의 [^.!?,]{1,12}의 ",
+      "exclude": "(```|http|://)",
+      "allow": "제[0-9]+의",
+      "allow_note": "서수 표현(제2의 뇌 등)이 낀 연쇄",
+      "message": "[monitor] '의' 3연쇄 — 성분 생략 신호. 동사·조사로 관계 복원 권고 (fluent-korean F-1)",
+      "replacements": [],
+      "examples_bad": [
+        "사본의 문구의 상태의 확인이 필요하다"
+      ],
+      "examples_good": [
+        "사본에 기재된 문구가 어떤 상태인지 확인해야 한다"
+      ],
+      "guide_ref": "fluent-korean-rules.md#f-1-의미-있는-문장-성분-생략-금지"
+    },
+    {
+      "id": "emdash-cluster",
+      "category": "punctuation-imprecision",
+      "severity": "MONITOR",
+      "pattern": "—[^—]{1,80}—",
+      "exclude": "^\\s*[|#]|```",
+      "message": "[monitor] 한 구간에 엠대시 2개 — 관계를 콜론·접속사·문장 분리로 명시 권고 (범위는 en dash)",
+      "replacements": [],
+      "examples_bad": [
+        "세 가지 원인 — 지연, 누락, 중복 — 을 정리했다"
+      ],
+      "examples_good": [
+        "지연, 누락, 중복이라는 세 가지 원인을 정리했다"
+      ],
+      "guide_ref": "fluent-korean-rules.md#f-6-엠대시-자제"
     }
   ]
 }

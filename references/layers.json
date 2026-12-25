@@ -26,7 +26,8 @@
         "email": "preserve",
         "editorial": "humanize",
         "column": "tighten",
-        "digest": "tighten"
+        "digest": "tighten",
+        "report-bok": "preserve"
       }
     },
     {
@@ -40,6 +41,7 @@
       "purpose_map": {
         "email": "email-brief",
         "report": "report-memo",
+        "report-bok": "bok-issue-note-arc",
         "editorial": "editorial-arc",
         "column": "column-arc",
         "paper": "paper-note",

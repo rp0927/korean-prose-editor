@@ -87,6 +87,48 @@ class TestRegistry(unittest.TestCase):
         self.assertEqual(findings[0]["line"], 6)
 
 
+class TestFluentPatterns(unittest.TestCase):
+    """전보문체 복원 패턴(v2.1, fluent-korean 파생)의 정탐·오탐 양방향 검증."""
+
+    def setUp(self):
+        self.patterns = core.load_registry(REGISTRY)
+
+    def _ids(self, lines):
+        return [f["id"] for f in core.scan_lines(lines, self.patterns)]
+
+    def test_connective_ending_detected(self):
+        self.assertIn("connective-ending", self._ids(["로그를 확인하고."]))
+        self.assertIn("connective-ending", self._ids(["원인은 지연이며."]))
+
+    def test_connective_ending_skips_lists_and_complete_sentences(self):
+        self.assertNotIn("connective-ending", self._ids(["- 로그를 확인하고."]))
+        self.assertNotIn("connective-ending", self._ids(["로그를 확인하고 원인을 기록합니다."]))
+
+    def test_nounphrase_ending_detected(self):
+        self.assertIn("nounphrase-ending", self._ids(["설정 변경 후 재시작 필요."]))
+        self.assertIn("nounphrase-ending", self._ids(["1차 검증 완료"]))
+
+    def test_nounphrase_ending_skips_bullets_and_frontmatter(self):
+        self.assertNotIn("nounphrase-ending", self._ids(["- 설정 변경 후 재시작 필요."]))
+        self.assertNotIn("nounphrase-ending", self._ids(["ㅇ 기술적 보안대책을 수립해야 함"]))
+        self.assertNotIn("nounphrase-ending", self._ids(["subtitle: 경영진 보고용 요약 포함"]))
+        self.assertNotIn("nounphrase-ending", self._ids(["설정을 변경한 뒤에는 재시작해야 합니다."]))
+
+    def test_genitive_chain_detected(self):
+        self.assertIn("genitive-chain", self._ids(["사본의 문구의 상태의 확인이 필요하다."]))
+
+    def test_genitive_chain_allows_ordinal(self):
+        self.assertNotIn("genitive-chain", self._ids(["여러분의 제2의 뇌의 구조는 단순하다."]))
+        self.assertNotIn("genitive-chain", self._ids(["사본에 기재된 문구가 어떤 상태인지 확인해야 한다."]))
+
+    def test_emdash_cluster_detected(self):
+        self.assertIn("emdash-cluster", self._ids(["세 가지 원인 — 지연, 누락, 중복 — 을 정리했다."]))
+
+    def test_emdash_single_and_table_allowed(self):
+        self.assertNotIn("emdash-cluster", self._ids(["이 방식은 단순하다 — 폴더 안의 파일 뭉치다."]))
+        self.assertNotIn("emdash-cluster", self._ids(["| 셀 — 값 | 셀 — 값 |"]))
+
+
 class TestCLI(unittest.TestCase):
     def _run(self, text, *args):
         with tempfile.TemporaryDirectory() as d:

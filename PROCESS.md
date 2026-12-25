@@ -112,7 +112,7 @@ python3 scripts/load_voice.py --list
 python3 scripts/load_module.py --list
 ```
 
-- `--purpose`: `editorial`, `column`, `explainer`, `paper`, `report`, `email`, `digest`, `auto`
+- `--purpose`: `editorial`, `column`, `explainer`, `paper`, `report`, `report-bok`, `email`, `digest`, `auto`
 - `--voice`: 추상 수사 방식 또는 `auto`, `none`
 - `--grammar`: `standard`, `strict`, `light`, `auto`
 - `--expression`: `preserve`, `tighten`, `humanize`, `auto`

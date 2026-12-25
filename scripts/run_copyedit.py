@@ -1160,7 +1160,7 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--purpose",
         default=None,
-        help="editorial|column|explainer|paper|report|email|digest|auto",
+        help="editorial|column|explainer|paper|report|report-bok|email|digest|auto",
     )
     ap.add_argument(
         "--voice",

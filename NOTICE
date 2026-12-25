@@ -20,6 +20,18 @@ projects. This notice records the development approach; it is not a legal opinio
 프로젝트가 채택한 표준 MIT 라이선스 본문과 짧고 일반적인 언어 관용구는 다른 프로젝트와 같을 수
 있다. 이 고지는 개발 과정을 설명하며 법률 의견이나 보증이 아니다.
 
+## fluent-korean
+
+`references/fluent-korean-rules.md` and `references/fluent-injection.partial.md` include rules and
+example pairs derived from [snflkd/fluent-korean](https://github.com/snflkd/fluent-korean),
+distributed under the MIT License. Copyright (c) 2026 snflkd. The derived material was reorganized
+and extended for this project's post-hoc editing workflow; detection regexes, fixtures, and tests
+were authored independently.
+
+`references/fluent-korean-rules.md`와 `references/fluent-injection.partial.md`는 MIT 라이선스로
+배포되는 snflkd/fluent-korean의 조항과 예문 쌍을 파생·재구성해 담고 있다. 탐지 정규식, fixture,
+테스트는 이 프로젝트에서 독립적으로 작성했다.
+
 ## This repository
 
 Except where a file says otherwise, this repository is distributed under the MIT License in

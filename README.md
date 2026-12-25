@@ -8,8 +8,8 @@
 
 ## 어떤 서비스인가
 
-`korean-prose-editor`는 한국어 산문의 뜻과 근거를 유지하면서 맞춤법, 번역 흔적, 상투 표현, 문장
-밀도, 종결문체, 용어 표기와 문단 흐름을 점검하는 **로컬 편집 파이프라인이자 에이전트 스킬**이다.
+`korean-prose-editor`는 한국어 산문의 뜻과 근거를 유지하면서 맞춤법, 번역 흔적, 전보문체, 상투
+표현, 문장 밀도, 종결문체, 용어 표기와 문단 흐름을 점검하는 **로컬 편집 파이프라인이자 에이전트 스킬**이다.
 작업 트리 버전은 `.grok-plugin/plugin.json`, 발행된 버전은 위 공개 릴리스에서 확인한다.
 
 A local-first Korean prose editor for Grok Build. It keeps claims, numbers, quotes, and document

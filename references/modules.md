@@ -32,8 +32,11 @@ python3 scripts/run_copyedit.py notes.txt --new-run --mode draft --purpose email
 | id | 범위 |
 |---|---|
 | `preserve` | 원문의 말투와 길이를 우선 |
-| `tighten` | 의미가 겹치는 수식과 빈 표현을 축소 |
-| `humanize` | 번역 흔적과 상투적인 자동 생성 문구를 문맥별 검토 |
+| `tighten` | 의미가 겹치는 수식과 빈 표현을 축소 (조사·어미·필수 성분은 떼지 않는다) |
+| `humanize` | 번역 흔적·상투적인 자동 생성 문구·전보문체(명사구 종결)를 문맥별 검토·복원 |
+
+전보문체 복원의 기저 규칙은 [fluent-korean-rules.md](fluent-korean-rules.md)가 담당하며, 표현 팩
+선택과 무관하게 모든 산문에 선행 적용된다. 주입용 축약본은 `avoidance-pack.generated.md`.
 
 ## 형식 팩
 
@@ -46,6 +49,7 @@ python3 scripts/run_copyedit.py notes.txt --new-run --mode draft --purpose email
 | `paper-note` | 범위 · 방법·근거 · 한계 · 함의 |
 | `explainer-arc` | 정의 · 조건·비교 · 판단 기준 |
 | `digest-cards` | 요지 · 근거·링크 · 의미 |
+| `bok-issue-note-arc` | 발견 · 맥락 · 범위 · 동향 · 메커니즘 · 실증 · 이질성 · 한계 · 시사점 |
 
 `--mode draft`가 구조와 빈 칸을 만들지만 사실 내용을 생성하지 않는다. `--format auto`는 명시적
 목적에 대응하는 팩을 우선해야 한다.

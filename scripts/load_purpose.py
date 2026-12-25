@@ -17,7 +17,7 @@ from typing import Any
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACK_DIR = os.path.join(SKILL, "references", "purpose-packs")
-KNOWN = ("editorial", "column", "explainer", "paper", "report", "email", "digest")
+KNOWN = ("editorial", "column", "explainer", "paper", "report", "report-bok", "email", "digest")
 REQUIRED = ("id", "ending", "structure", "prompt", "do_not")
 ENDINGS = ("합니다체", "해요체", "한다체")
 
@@ -26,6 +26,8 @@ GUESS_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("paper", ("초록", "서론", "참고문헌", "본 연구", "방법론", "연구 가설", "abstract", ".pdf")),
     ("email", ("받는이", "요청 드립", "검토 부탁", "안녕하십니까", "제목:", "회신", "첨부파일")),
     ("digest", ("주간", "다이제스트", "뉴스레터", "digest")),
+    # 기관명만으로는 고르지 않는다. 이슈노트 장르를 직접 가리키는 단서만 쓴다.
+    ("report-bok", ("이슈노트", "BOK 이슈", "공식견해가 아니")),
     ("report", ("보고서", "브리핑", "안내드립니다", "결론부터", "현황 보고")),
     ("explainer", ("해설", "쉽게 말하면", "개념은")),
 ]

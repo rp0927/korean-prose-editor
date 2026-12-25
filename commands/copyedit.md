@@ -1,6 +1,6 @@
 ---
 description: 한국어 산문 파일을 문장 단위로 준비·검토·재조립하는 korean-prose-editor 워크플로.
-argument-hint: "[UTF-8 파일경로] [목적: editorial|column|explainer|paper|report|email|digest|auto]"
+argument-hint: "[UTF-8 파일경로] [목적: editorial|column|explainer|paper|report|report-bok|email|digest|auto]"
 ---
 
 # /copyedit — 한국어 산문 첨삭·윤문

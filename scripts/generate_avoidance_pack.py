@@ -17,6 +17,11 @@ import style_lint_core as core  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_REGISTRY = core.DEFAULT_REGISTRY
 DEFAULT_OUT = os.path.join(HERE, "..", "references", "avoidance-pack.generated.md")
+# 정적 파셜: 레지스트리(정규식 탐지 가능 패턴)로 표현할 수 없는 형태·통사 복원 규칙.
+# SSOT는 references/fluent-korean-rules.md — 파셜은 그 주입용 축약본이다.
+STATIC_PARTIALS = [
+    os.path.join(HERE, "..", "references", "fluent-injection.partial.md"),
+]
 
 
 def gen(registry_path):
@@ -54,6 +59,11 @@ def gen(registry_path):
     L.append("- 텍스트 안에 구현되지 않은 디자인 설명을 남기지 않는다. 실제 시각 산출물은 CSS나 디자인 시스템으로 구현한다.")
     L.append("- 상세 안내: `references/style-pattern-guide.md` · 레지스트리: `references/style-pattern-registry.json`")
     L.append("- 산출물 완료 전 `bash scripts/gate_korean_prose.sh <path>`를 실행한다.")
+    for partial in STATIC_PARTIALS:
+        if os.path.exists(partial):
+            with open(partial, encoding="utf-8") as f:
+                L.append("")
+                L.append(f.read().rstrip("\n"))
     return "\n".join(L) + "\n"
 
 

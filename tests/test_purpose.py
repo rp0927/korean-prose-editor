@@ -14,6 +14,7 @@ SCRIPTS = os.path.join(ROOT, "scripts")
 PACKS = os.path.join(ROOT, "references", "purpose-packs")
 sys.path.insert(0, SCRIPTS)
 
+import document_integrity as integrity  # noqa: E402
 import load_purpose as lp  # noqa: E402
 
 
@@ -45,6 +46,25 @@ class TestLoadPack(unittest.TestCase):
         joined = " ".join(pack["special"] + pack["do_not"])
         self.assertIn("요청", joined)
 
+    def test_report_bok_fields(self):
+        pack = lp.load_pack("report-bok")
+        self.assertEqual(pack["ending"], "한다체")
+        self.assertEqual(pack["target_sentence_chars"], 117)
+        joined = " ".join(pack["special"] + pack["do_not"])
+        self.assertIn("시사점", joined)
+        self.assertIn("면책", joined)
+        self.assertIn("합니다체·해요체로 바꾸지 않는다.", pack["do_not"])
+
+    def test_report_bok_structure_cues_match_complete_document(self):
+        text = (
+            "이 글의 동기와 범위를 먼저 밝힌다. 관찰 결과와 실증을 제시한다. "
+            "메커니즘과 한계를 함께 적는다. 시사점은 두 가지다."
+        )
+        structure = lp.load_pack("report-bok")["structure"]
+        self.assertEqual(integrity.scan_structure(text, structure), [])
+        without_implication = text.replace("시사점은 두 가지다.", "여기서 글을 마친다.")
+        self.assertEqual(len(integrity.scan_structure(without_implication, structure)), 1)
+
 
 class TestGuess(unittest.TestCase):
     def test_editorial_cue(self):
@@ -63,6 +83,16 @@ class TestGuess(unittest.TestCase):
     def test_report_lead_cue(self):
         purpose, _ = lp.guess_purpose("결론부터 말하면 일정은 유지한다.")
         self.assertEqual(purpose, "report")
+
+    def test_report_bok_cue_beats_generic_report(self):
+        purpose, _ = lp.guess_purpose("BOK 이슈노트 제2026-20호. 본고는 가계부채 동향 보고서다.")
+        self.assertEqual(purpose, "report-bok")
+
+    def test_central_bank_mention_alone_does_not_select_report_bok(self):
+        purpose, _ = lp.guess_purpose("한국은행이 기준금리를 동결했습니다. 이번 보고서는 시장 반응을 정리합니다.")
+        self.assertEqual(purpose, "report")
+        purpose, _ = lp.guess_purpose("한국은행의 결정은 아쉽다. 물가와 고용을 함께 봐야 한다.")
+        self.assertEqual(purpose, "column")
 
     def test_default_column(self):
         purpose, reason = lp.guess_purpose("오늘은 날씨가 좋다. 내일은 비가 온다.")

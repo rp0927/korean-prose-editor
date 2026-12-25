@@ -13,7 +13,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "enum": ["editorial", "column", "explainer", "paper", "report", "email", "digest"]
+      "enum": ["editorial", "column", "explainer", "paper", "report", "report-bok", "email", "digest"]
     },
     "ending": {
       "type": "string",
